@@ -104,6 +104,18 @@ details summary{cursor:pointer;color:#9fb0ff;font-weight:600}
 .lines .ln{height:30px;border-bottom:1px solid #b8bccc}
 .pb{break-before:page}
 #print{display:none}
+.wkcard{cursor:pointer}.wkbar{height:8px;background:var(--track);border-radius:6px;overflow:hidden;margin:10px 0 6px}.wkbar span{display:block;height:100%;background:linear-gradient(90deg,#7c9cff,#4fd1a5)}
+.tasks{list-style:none;padding:0;margin:12px 0;display:flex;flex-direction:column;gap:8px}
+.task{display:flex;align-items:center;gap:10px;background:var(--card2);border:1px solid var(--line);border-left:4px solid var(--line);border-radius:12px;padding:10px 12px}
+.task label{display:flex;gap:10px;align-items:center;flex:1;cursor:pointer}.task input{width:22px;height:22px;accent-color:#4fd1a5}
+.task.carry1{border-left-color:var(--amber);background:#2a2214}.task.carry2{border-left-color:var(--red);background:#2e171b}
+.task.done span{text-decoration:line-through;color:var(--mut)}.task.done{opacity:.6}.task.moved{opacity:.45}
+b.carry1,.pill.carry1{color:var(--amber)}.pill.carry2{color:var(--red);border-color:#7a2f3a}.pill.carry1{border-color:#7a5a2f}
+.legend2{display:flex;gap:16px;color:var(--mut);margin-top:8px}.sw{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}.sw.carry1{background:var(--amber)}.sw.carry2{background:var(--red)}
+.acts{display:flex;flex-direction:column;gap:8px}.act{padding:8px 0;border-bottom:1px solid var(--line)}
+.paste{margin-top:12px}
+.gen{border:1px solid #3a428a;background:linear-gradient(180deg,#1b2040,#171b2e)}.gen h3{margin-top:0}
+.link{background:none;border:none;color:#9fb0ff;font:inherit;font-weight:600;cursor:pointer;padding:0}.link.red{color:var(--red)}
 .modal{position:fixed;inset:0;background:rgba(5,7,15,.7);display:grid;place-items:center;z-index:30;padding:20px}.mbox{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;max-width:420px;width:100%}.mbox p{margin:0 0 16px;font-size:16px}
 @media (max-width:900px){.statboxes{grid-template-columns:1fr 1fr}}
 @media (max-width:760px){.paper{grid-template-columns:1fr}.opts{grid-template-columns:1fr}.wk{grid-template-columns:auto 1fr}.wk .ragbar,.wk .small{display:none}}
@@ -1035,11 +1047,46 @@ const $ = (s, el = document) => el.querySelector(s);
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
 // ---------- state ----------
-function blankState() { return { o: {}, ans: {}, marks: {}, dates: {}, opts: { geog: Object.assign({}, GEOG.defaultOptions) }, custom: {}, myq: {}, created: Date.now() }; }
+function blankState() { return { o: {}, ans: {}, marks: {}, dates: {}, opts: { geog: Object.assign({}, GEOG.defaultOptions) }, custom: {}, myq: {}, log: [], weeks: {}, created: Date.now() }; }
 let S = blankState();
 function load() {
   try { const raw = localStorage.getItem(KEY); if (raw) S = Object.assign(blankState(), JSON.parse(raw)); } catch (e) { console.warn("load failed", e); }
   if (!S.opts.geog) S.opts.geog = Object.assign({}, GEOG.defaultOptions);
+  S.log = S.log || []; S.weeks = S.weeks || {};
+}
+// ---------- weeks & activity log ----------
+function ymd(d) { return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; }
+function weekStart(d) { const x = new Date(d); x.setHours(0, 0, 0, 0); x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); return x; }
+function wkKey(d) { return ymd(weekStart(d || new Date())); }
+function wkDate(k) { const [y, m, d] = k.split("-").map(Number); return new Date(y, m - 1, d); }
+function addDays(k, n) { const d = wkDate(k); d.setDate(d.getDate() + n); return ymd(d); }
+function wkLabel(k) { const a = wkDate(k), b = wkDate(addDays(k, 6)); const f = d => d.toLocaleDateString("en-GB", { day: "numeric", month: "short" }); return `${f(a)} – ${f(b)}`; }
+function week(k) { return S.weeks[k] || (S.weeks[k] = { covered: "", consolidate: "", tasks: [] }); }
+function logAct(k, f, v) {
+  const last = S.log[S.log.length - 1];
+  if (last && last.k === k && last.f === f && Date.now() - last.t < 600000) { last.v = v; last.t = Date.now(); }
+  else S.log.push({ t: Date.now(), k, f, v });
+  if (S.log.length > 4000) S.log = S.log.slice(-3000);
+}
+// Move unfinished tasks from earlier weeks into the current week
+function rollover() {
+  const cur = wkKey(); week(cur); let moved = 0;
+  Object.keys(S.weeks).filter(k => k < cur).sort().forEach(k => {
+    (S.weeks[k].tasks || []).forEach(t => {
+      if (t.done || t.moved) return;
+      t.moved = cur;
+      week(cur).tasks.push({ id: "t" + Date.now() + Math.random().toString(36).slice(2, 6), text: t.text, link: t.link || "", done: 0, carried: (t.carried || 0) + Math.max(1, Math.round((wkDate(cur) - wkDate(k)) / 6048e5)), from: t.from || k });
+      moved++;
+    });
+  });
+  if (moved) save(true);
+  return moved;
+}
+function outcomeByKey(key) {
+  const [sid, code, idx] = key.split("|"); const subj = SUBJECTS.find(s => s.id === sid); if (!subj) return null;
+  const raw = subj.topics.find(t => t[0] === code); if (!raw) return null; const t = topicObj(subj, raw);
+  const txt = idx[0] === "c" ? (S.custom[`${sid}|${code}`] || [])[+idx.slice(1)] : t.outcomes[+idx];
+  return txt == null ? null : { subj, t, txt };
 }
 let saveTimer = null;
 function save(now) {
@@ -1105,6 +1152,7 @@ function render() {
     if (subj) return renderSubject(main, subj);
   }
   if (h[0] === "settings") return renderSettings(main);
+  if (h[0] === "week") return renderWeek(main, h[1] || wkKey());
   renderHome(main);
 }
 
@@ -1112,7 +1160,7 @@ function header(title, sub, back) {
   return `<header class="top"><div class="top-l">${back ? `<button class="btn ghost" onclick="go('${back}')">‹ Back</button>` : `<div class="logo">◐</div>`}<div><h1>${esc(title)}</h1>${sub ? `<div class="sub">${esc(sub)}</div>` : ""}</div></div><div class="top-r"><span id="saved">Saved ✓</span><button class="btn ghost" onclick="go('/settings')" aria-label="Settings">⚙︎ Settings</button></div></header>`;
 }
 function subjTabs(active) {
-  return `<nav class="tabs">${[["", "Home"]].concat(SUBJECTS.map(s => [`/s/${s.id}`, s.name])).map(([h, n]) => `<button class="tab ${active === h ? "on" : ""}" onclick="go('${h || "/"}')">${esc(n)}</button>`).join("")}</nav>`;
+  return `<nav class="tabs">${[["", "Home"], ["/week", "This week"]].concat(SUBJECTS.map(s => [`/s/${s.id}`, s.name])).map(([h, n]) => `<button class="tab ${active === h ? "on" : ""}" onclick="go('${h || "/"}')">${esc(n)}</button>`).join("")}</nav>`;
 }
 
 // ---------- HOME ----------
@@ -1145,6 +1193,7 @@ function renderHome(main) {
   const plan = todaysPlan(); const weak = weakestTopics();
   main.innerHTML = header(`${greet}, Maya`, "Revision tracker · Summer 2027 exams") + subjTabs("") + `
   <section class="grid3">${exams.map(({ s, ne }) => `<div class="card count" style="--acc:${s.color}" onclick="go('/s/${s.id}')"><div class="muted small">${esc(s.name)}</div>${ne ? `<div class="big">${countdownTxt(ne.days)}</div><div class="muted small">${esc(ne.paper.short)} · ${new Date(ne.date).toLocaleDateString("en-GB", { day: "numeric", month: "short" })}</div>` : `<div class="big dim">No date</div><div class="muted small">Tap to add exam dates</div>`}</div>`).join("")}</section>
+  ${(() => { const w = week(wkKey()); const n = w.tasks.length, d = w.tasks.filter(t => t.done).length, c = w.tasks.filter(t => t.carried && !t.done).length; return `<section class="card wkcard" onclick="go('/week')"><div class="row-between"><h2>This week · ${wkLabel(wkKey())}</h2><span class="btn">Open checklist ›</span></div><div class="wkbar"><span style="width:${n ? 100 * d / n : 0}%"></span></div><div class="muted small">${n ? `${d} of ${n} done` : "No tasks yet. Add some, or tap + Week on any spec point."}${c ? ` · <b class="carry1">${c} carried over</b>` : ""}</div></section>`; })()}
   <section class="card"><div class="row-between"><h2>Today's plan</h2><span class="muted small">Weakest and not-yet-revised spec points, weighted by your next exam</span></div>
     ${plan.length ? `<ol class="plan">${plan.map(p => `<li onclick="go('/s/${p.subj.id}/t/${encodeURIComponent(p.t.code)}')"><span class="dot" style="background:${p.subj.color}"></span><div><div class="small muted">${esc(p.subj.name)} · ${esc(p.t.code)} ${esc(p.t.name)}</div><div>${esc(p.o.txt)}</div></div><span class="pill c${p.s.c}">${["Unrated", "Red", "Amber", "Green"][p.s.c]}</span></li>`).join("")}</ol>` : `<p class="muted">Everything's green and complete. Amazing!</p>`}
   </section>
@@ -1192,15 +1241,16 @@ function tabSpec(body, t) {
   <div class="outs">${outs.map(o => { const s = peek(o.key); return `<div class="out" data-k="${esc(o.key)}"><div class="out-top"><div class="out-txt">${esc(o.txt)}${o.custom ? ` <button class="x" onclick="delCustom('${t.subj.id}','${esc(t.code)}',${o.ci})" title="Delete">✕</button>` : ""}</div>
     <div class="out-ctl"><div class="chips">${[["r", "Revised"], ["e", "Exam Qs"], ["m", "Reviewed"]].map(([f, l]) => `<button class="chip ${s[f] ? "on" : ""}" style="--c:${COL[f]}" onclick="tog(this,'${f}')">${s[f] ? "✓ " : ""}${l}</button>`).join("")}</div>
     <div class="rag">${[[1, "R"], [2, "A"], [3, "G"]].map(([v, l]) => `<button class="rg r${v} ${s.c === v ? "on" : ""}" onclick="setC(this,${v})">${l}</button>`).join("")}</div>
-    <button class="chip note ${s.n ? "has" : ""}" onclick="openNote(this)">✎${s.n ? " Note" : ""}</button></div></div>
+    <button class="chip note ${s.n ? "has" : ""}" onclick="openNote(this)">✎${s.n ? " Note" : ""}</button><button class="chip" onclick="addToWeek(this)" title="Add to this week's checklist">+ Week</button></div></div>
     <div class="notebox" ${s.n ? "" : "hidden"}><textarea placeholder="Notes, definitions, examples, diagrams to remember…" oninput="setNote(this)">${esc(s.n)}</textarea></div></div>`; }).join("")}</div>
   <div class="addrow"><input id="newout" placeholder="Add your own spec point or sub-point…"><button class="btn" onclick="addCustom('${t.subj.id}','${esc(t.code)}')">+ Add</button></div></section>`;
 }
 function rowKey(el) { return el.closest(".out").dataset.k; }
-function tog(el, f) { const s = oState(rowKey(el)); s[f] = s[f] ? 0 : 1; save(); refreshKeep(); }
-function setC(el, v) { const s = oState(rowKey(el)); s.c = s.c === v ? 0 : v; save(); refreshKeep(); }
+function tog(el, f) { const k = rowKey(el); const s = oState(k); s[f] = s[f] ? 0 : 1; if (s[f]) logAct(k, f, 1); save(); refreshKeep(); }
+function setC(el, v) { const k = rowKey(el); const s = oState(k); s.c = s.c === v ? 0 : v; if (s.c) logAct(k, "c", s.c); save(); refreshKeep(); }
+function addToWeek(el) { const k = rowKey(el); const o = outcomeByKey(k); if (!o) return; week(wkKey()).tasks.push({ id: "t" + Date.now(), text: `${o.t.code} · ${o.txt}`, link: `/s/${o.subj.id}/t/${encodeURIComponent(o.t.code)}`, done: 0, carried: 0 }); save(); toast("Added to this week's checklist"); }
 function openNote(el) { const box = el.closest(".out").querySelector(".notebox"); box.hidden = !box.hidden; if (!box.hidden) box.querySelector("textarea").focus(); }
-function setNote(el) { const s = oState(rowKey(el)); s.n = el.value; save(); const btn = el.closest(".out").querySelector(".chip.note"); btn.classList.toggle("has", !!el.value); btn.textContent = el.value ? "✎ Note" : "✎"; }
+function setNote(el) { const k = rowKey(el); const s = oState(k); s.n = el.value; logAct(k, "n", 1); save(); const btn = el.closest(".out").querySelector(".chip.note"); btn.classList.toggle("has", !!el.value); btn.textContent = el.value ? "✎ Note" : "✎"; }
 function refreshKeep() { const y = window.scrollY; render(); window.scrollTo(0, y); }
 function addCustom(sid, code) { const v = $("#newout").value.trim(); if (!v) return; const k = `${sid}|${code}`; (S.custom[k] = S.custom[k] || []).push(v); save(); refreshKeep(); }
 async function delCustom(sid, code, i) { if (!(await ask("Delete this spec point and its notes?", "Delete"))) return; const k = `${sid}|${code}`; const arr = S.custom[k] || []; arr.splice(i, 1);
@@ -1208,6 +1258,7 @@ async function delCustom(sid, code, i) { if (!(await ask("Delete this spec point
   for (let j = i; j <= arr.length; j++) { const a = `${k}|c${j}`, b = `${k}|c${j + 1}`; if (S.o[b]) S.o[a] = S.o[b]; else delete S.o[a]; } delete S.o[`${k}|c${arr.length}`]; save(); refreshKeep(); }
 
 function myQs(t, type) { return (S.myq[`${t.subj.id}|${t.code}`] || []).filter(q => q.type === type); }
+function ownQs(t, type) { return myQs(t, type).filter(q => q.src !== "claude"); }
 function tabQF(body, t) {
   const cards = t.recall.map(([q, a]) => ({ q, a })).concat(myQs(t, "recall").map(x => ({ q: x.q, a: x.a, mine: 1 })));
   if (!qf || qf.code !== t.code || qf.subj !== t.subj.id) qf = { code: t.code, subj: t.subj.id, order: shuffle(cards.map((_, i) => i)), i: 0, show: false, right: 0, done: 0 };
@@ -1215,12 +1266,12 @@ function tabQF(body, t) {
   body.innerHTML = `<section class="card qf">${cards.length ? finished ? `<div class="center"><div class="big">${qf.right}/${qf.done}</div><p class="muted">Quick-fire done.</p><button class="btn" onclick="qf=null;render()">Go again (shuffled)</button></div>` :
     `<div class="muted small">Card ${qf.i + 1} of ${cards.length} · ${qf.right} right so far</div><div class="flash" onclick="qf.show=true;render()"><div class="fq">${esc(c.q)}</div>${qf.show ? `<div class="fa">${esc(c.a)}</div>` : `<div class="muted small">Tap to reveal</div>`}</div>
     ${qf.show ? `<div class="center"><button class="btn bad" onclick="qfMark(0)">✗ Didn't know</button> <button class="btn good" onclick="qfMark(1)">✓ Got it</button></div>` : ""}` : `<p class="muted">No flashcards yet. Add one below.</p>`}</section>
-  ${addQForm(t, "recall")}`;
+  ${genPanel(t)}${addQForm(t, "recall")}`;
 }
 function qfMark(ok) { qf.done++; if (ok) qf.right++; qf.i++; qf.show = false; render(); }
 function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 function addQForm(t, type) {
-  const mine = myQs(t, type);
+  const mine = ownQs(t, type);
   return `<section class="card"><h3>Add your own ${type === "recall" ? "flashcard" : "exam question"}</h3>
   ${mine.length ? `<ul class="mine">${mine.map(m => `<li>${esc(m.q)} <button class="x" onclick="delMyQ('${t.subj.id}','${esc(t.code)}','${esc(m.id)}')">✕</button></li>`).join("")}</ul>` : ""}
   <textarea id="myq" placeholder="${type === "recall" ? "Question" : "Question (e.g. from a past paper: 'June 2023 P1 Q6c …')"}"></textarea>
@@ -1233,18 +1284,143 @@ function delMyQ(sid, code, id) { const k = `${sid}|${code}`; S.myq[k] = (S.myq[k
 
 const mcqPicked = {};
 function tabMCQ(body, t) {
-  body.innerHTML = `<section class="card">${t.mcq.length ? t.mcq.map(([q, opts, ans, ex], qi) => { const k = `${t.subj.id}|${t.code}|${qi}`; const p = mcqPicked[k]; return `<div class="mcq"><div class="mq">${qi + 1}. ${esc(q)}</div><div class="opts">${opts.map((o, oi) => `<button class="opt ${p == null ? "" : oi === ans ? "right" : oi === p ? "wrong" : "dim"}" ${p != null ? "disabled" : ""} onclick="pick('${esc(k)}',${oi})">${"ABCD"[oi]}. ${esc(o)}</button>`).join("")}</div>${p != null ? `<div class="expl ${p === ans ? "ok" : "no"}">${p === ans ? "Correct!" : "Not quite."} ${esc(ex)}</div>` : ""}</div>`; }).join("") : `<p class="muted">No MCQs for this topic yet.</p>`}
-  <button class="btn ghost" onclick="for(const k in mcqPicked) if(k.startsWith('${t.subj.id}|${esc(t.code)}|')) delete mcqPicked[k];render()">Reset answers</button></section>`;
+  const all = t.mcq.concat(myQs(t, "mcq").map(m => [m.q, m.opts, m.ans, m.ex]));
+  body.innerHTML = `<section class="card">${all.length ? all.map(([q, opts, ans, ex], qi) => { const k = `${t.subj.id}|${t.code}|${qi}`; const p = mcqPicked[k]; return `<div class="mcq"><div class="mq">${qi + 1}. ${esc(q)}</div><div class="opts">${opts.map((o, oi) => `<button class="opt ${p == null ? "" : oi === ans ? "right" : oi === p ? "wrong" : "dim"}" ${p != null ? "disabled" : ""} onclick="pick('${esc(k)}',${oi})">${"ABCD"[oi]}. ${esc(o)}</button>`).join("")}</div>${p != null ? `<div class="expl ${p === ans ? "ok" : "no"}">${p === ans ? "Correct!" : "Not quite."} ${esc(ex)}</div>` : ""}</div>`; }).join("") : `<p class="muted">No MCQs for this topic yet.</p>`}
+  <button class="btn ghost" onclick="for(const k in mcqPicked) if(k.startsWith('${t.subj.id}|${esc(t.code)}|')) delete mcqPicked[k];render()">Reset answers</button></section>` + genPanel(t);
 }
 function pick(k, i) { mcqPicked[k] = i; refreshKeep(); }
 
-function examQs(t) { return t.exam.map(([q, mk, pts], i) => ({ id: `${t.subj.id}|${t.code}|x${i}`, q, mk, pts })).concat(myQs(t, "exam").map(m => ({ id: `${t.subj.id}|${t.code}|${m.id}`, q: m.q, mk: m.mk, pts: (m.a || "").split("\n").filter(Boolean), mine: 1 }))); }
+function examQs(t) { return t.exam.map(([q, mk, pts], i) => ({ id: `${t.subj.id}|${t.code}|x${i}`, q, mk, pts })).concat(myQs(t, "exam").map(m => ({ id: `${t.subj.id}|${t.code}|${m.id}`, q: m.q, mk: m.mk, pts: (m.a || "").split("\n").filter(Boolean), mine: 1, src: m.src }))); }
 function tabExam(body, t) {
   const qs = examQs(t);
-  body.innerHTML = qs.map((x, i) => `<section class="card exq"><div class="row-between"><b>Question ${i + 1}${x.mine ? " (yours)" : ""}</b>${x.mk ? `<span class="pill">${x.mk} marks</span>` : ""}</div><p class="eq">${esc(x.q)}</p>
+  body.innerHTML = qs.map((x, i) => `<section class="card exq"><div class="row-between"><b>Question ${i + 1}${x.src === "claude" ? " ✦ new" : x.mine ? " (yours)" : ""}</b>${x.mk ? `<span class="pill">${x.mk} marks</span>` : ""}</div><p class="eq">${esc(x.q)}</p>
   <textarea class="ans" placeholder="Write your answer here (it saves automatically)…" data-id="${esc(x.id)}" oninput="S.ans[this.dataset.id]=this.value;save()">${esc(S.ans[x.id] || "")}</textarea>
   <div class="row-between"><details><summary>Show mark scheme / key points</summary><ul>${x.pts.map(p => `<li>${esc(p)}</li>`).join("")}</ul></details>
-  <label class="small muted">My mark <input class="mk" type="number" min="0" ${x.mk ? `max="${x.mk}"` : ""} value="${esc(S.marks[x.id] ?? "")}" onchange="S.marks['${esc(x.id)}']=this.value;save()"> ${x.mk ? "/ " + x.mk : ""}</label></div></section>`).join("") + addQForm(t, "exam");
+  <label class="small muted">My mark <input class="mk" type="number" min="0" ${x.mk ? `max="${x.mk}"` : ""} value="${esc(S.marks[x.id] ?? "")}" onchange="S.marks['${esc(x.id)}']=this.value;save()"> ${x.mk ? "/ " + x.mk : ""}</label></div></section>`).join("") + genPanel(t) + addQForm(t, "exam");
+}
+
+// ---------- WEEK ----------
+function weekActivity(k) {
+  const from = wkDate(k).getTime(), to = wkDate(addDays(k, 7)).getTime(); const by = {};
+  S.log.filter(e => e.t >= from && e.t < to).forEach(e => {
+    const o = outcomeByKey(e.k); if (!o) return; const tk = `${o.subj.id}|${o.t.code}`;
+    const g = by[tk] || (by[tk] = { o, r: new Set(), e: new Set(), m: new Set(), n: new Set(), red: new Set(), amb: new Set(), grn: new Set() });
+    if (e.f === "c") { ["red", "amb", "grn"].forEach(x => g[x].delete(e.k)); g[["", "red", "amb", "grn"][e.v]].add(e.k); }
+    else if (g[e.f]) g[e.f].add(e.k);
+  });
+  return Object.values(by);
+}
+function renderWeek(main, k) {
+  rollover(); const cur = wkKey(); const w = week(k); const isCur = k === cur;
+  const tasks = w.tasks.slice().sort((a, b) => (a.done - b.done) || ((b.carried || 0) - (a.carried || 0)));
+  const done = w.tasks.filter(t => t.done).length; const act = weekActivity(k);
+  main.innerHTML = header("Weekly checklist", wkLabel(k) + (isCur ? " · this week" : "")) + subjTabs("/week") + `
+  <section class="card"><div class="row-between"><button class="btn ghost" onclick="go('/week/${addDays(k, -7)}')">‹ Previous week</button><b>${wkLabel(k)}</b><button class="btn ghost" ${isCur ? "disabled" : ""} onclick="go('/week/${addDays(k, 7)}')">Next week ›</button></div>
+    <div class="wkbar"><span style="width:${w.tasks.length ? 100 * done / w.tasks.length : 0}%"></span></div>
+    <div class="muted small">${done} of ${w.tasks.length} done${isCur ? ". Anything unticked moves to next week automatically." : ""}</div>
+    <div class="legend2 small"><span><i class="sw carry1"></i>Carried over once</span><span><i class="sw carry2"></i>Carried over 2+ times (urgent)</span></div>
+    <ul class="tasks">${tasks.map(t => { const cls = t.carried >= 2 ? "carry2" : t.carried ? "carry1" : ""; return `<li class="task ${cls} ${t.done ? "done" : ""} ${t.moved ? "moved" : ""}"><label><input type="checkbox" ${t.done ? "checked" : ""} ${t.moved ? "disabled" : ""} onchange="tickTask('${k}','${t.id}',this.checked)"><span>${esc(t.text)}</span></label>
+      ${t.carried ? `<span class="pill ${cls}">Carried ×${t.carried}</span>` : ""}${t.moved ? `<span class="pill">Moved to next week</span>` : ""}
+      ${t.link ? `<button class="x" onclick="go('${esc(t.link)}')">Open ›</button>` : ""}<button class="x" onclick="delTask('${k}','${t.id}')">✕</button></li>`; }).join("") || `<li class="muted">Nothing here yet.</li>`}</ul>
+    <div class="addrow"><input id="newtask" placeholder="Add a task, e.g. 'Do June 2023 Paper 1 Q6'" onkeydown="if(event.key==='Enter')addTask('${k}')"><button class="btn" onclick="addTask('${k}')">+ Add</button></div>
+    <details class="paste"><summary>Paste a plan from Claude (one task per line)</summary><textarea id="pasteplan" placeholder="Paste the checklist Claude gave you here"></textarea><button class="btn" onclick="pastePlan('${k}')">Add all to checklist</button></details></section>
+  <section class="card"><h2>What you did in the tracker this week</h2>${act.length ? `<div class="acts">${act.map(g => `<div class="act"><span class="tag" style="color:${g.o.subj.color}">${esc(g.o.t.code)}</span> <b>${esc(g.o.t.name)}</b><div class="muted small">${[g.r.size && `${g.r.size} revised`, g.e.size && `${g.e.size} exam Qs`, g.m.size && `${g.m.size} mistakes reviewed`, g.n.size && `${g.n.size} notes`, g.red.size && `<span style="color:var(--red)">${g.red.size} rated red</span>`, g.amb.size && `<span style="color:var(--amber)">${g.amb.size} amber</span>`, g.grn.size && `<span style="color:var(--green)">${g.grn.size} green</span>`].filter(Boolean).join(" · ")}</div></div>`).join("")}</div>` : `<p class="muted">Nothing logged yet. Ticks, ratings and notes you make this week will show here.</p>`}</section>
+  <section class="card"><h2>Weekly review</h2>
+    <label class="small muted">What did you cover in lessons this week?</label><textarea id="wcov" placeholder="e.g. Econ: oligopoly and game theory. Maths: integration by parts. Geog: disease diffusion" oninput="week('${k}').covered=this.value;save()">${esc(w.covered)}</textarea>
+    <label class="small muted">What do you want to consolidate this weekend?</label><textarea id="wcon" placeholder="e.g. 25-markers on market structures, Normal distribution questions" oninput="week('${k}').consolidate=this.value;save()">${esc(w.consolidate)}</textarea>
+    <div class="row-between"><a class="btn good" href="#" target="_blank" rel="noopener" onclick="this.href=claudeURL('${k}')">✦ Plan my weekend with Claude ↗</a><button class="btn ghost" onclick="copyPrompt('${k}')">Copy prompt instead</button></div>
+    <p class="muted small">This opens Claude with your week already filled in. Claude makes a weekend plan, practice questions and a checklist you can paste back above.</p></section>`;
+}
+function tickTask(k, id, v) { const t = week(k).tasks.find(t => t.id === id); if (t) { t.done = v ? 1 : 0; save(); refreshKeep(); } }
+function delTask(k, id) { const w = week(k); w.tasks = w.tasks.filter(t => t.id !== id); save(); refreshKeep(); }
+function addTask(k) { const v = $("#newtask").value.trim(); if (!v) return; week(k).tasks.push({ id: "t" + Date.now(), text: v, done: 0, carried: 0 }); save(); refreshKeep(); setTimeout(() => $("#newtask") && $("#newtask").focus(), 0); }
+function pastePlan(k) {
+  const lines = $("#pasteplan").value.split("\n").map(l => l.replace(/^\s*([-*•]|\d+[.)]|\[ ?x?\])\s*/i, "").replace(/\*\*/g, "").trim()).filter(l => l.length > 1);
+  lines.forEach((l, i) => week(k).tasks.push({ id: "t" + Date.now() + i, text: l, done: 0, carried: 0 }));
+  save(); toast(`Added ${lines.length} tasks`); refreshKeep();
+}
+function buildPrompt(k) {
+  const w = week(k); const act = weekActivity(k); const L = [];
+  const txt = x => (outcomeByKey(x) || {}).txt;
+  L.push(`I'm Maya, a Year 12 student taking Edexcel Economics A, Edexcel A Level Maths and OCR A Level Geography (H481). My school exams are in summer 2027. Here's my revision week (${wkLabel(k)}).`);
+  L.push(`\nCOVERED IN LESSONS THIS WEEK:\n${w.covered || "(not filled in)"}`);
+  L.push(`\nWHAT I WANT TO CONSOLIDATE THIS WEEKEND:\n${w.consolidate || "(not filled in)"}`);
+  if (act.length) L.push(`\nTRACKER ACTIVITY THIS WEEK:\n` + act.map(g => `- ${g.o.subj.name} ${g.o.t.code} ${g.o.t.name}: ${g.r.size} revised, ${g.e.size} exam Qs done, ${g.m.size} mistakes reviewed` + (g.red.size ? `; rated RED: ${[...g.red].map(txt).join("; ")}` : "") + (g.amb.size ? `; rated AMBER: ${[...g.amb].map(txt).join("; ")}` : "")).join("\n"));
+  const reds = []; SUBJECTS.forEach(s => topicsOf(s).forEach(t => allOutcomes(t).forEach(o => { if (peek(o.key).c === 1) reds.push(`- ${s.name} ${t.code}: ${o.txt}`); })));
+  if (reds.length) L.push(`\nALL MY RED (WEAKEST) SPEC POINTS:\n` + reds.slice(0, 20).join("\n"));
+  const open = w.tasks.filter(t => !t.done && !t.moved);
+  if (open.length) L.push(`\nUNFINISHED CHECKLIST ITEMS (carried-over ones are most urgent):\n` + open.map(t => `- ${t.text}${t.carried ? ` [carried over ${t.carried}x]` : ""}`).join("\n"));
+  const ex = SUBJECTS.map(s => { const n = nextExam(s); return n ? `${s.name} ${n.paper.short} in ${n.days} days` : null; }).filter(Boolean);
+  if (ex.length) L.push(`\nNEXT EXAMS: ${ex.join(", ")}`);
+  L.push(`\nPlease:\n1. Make a realistic weekend consolidation plan (Saturday and Sunday, time blocks with breaks), prioritising red spec points and carried-over items.\n2. For each topic, briefly explain the key ideas, then give me exam-style practice questions in my exam board's style with mark allocations. Put mark schemes at the very end. For maths, guide me step by step rather than giving full solutions straight away.\n3. I learn best by listening and talking, so include some active-recall prompts I can answer out loud.\n4. Finish with a plain checklist, one task per line, that I can paste into my tracker.`);
+  return L.join("\n");
+}
+function claudeURL(k) { let p = buildPrompt(k); if (p.length > 6000) p = p.slice(0, 6000) + "\n…"; return "https://claude.ai/new?q=" + encodeURIComponent(p); }
+function copyPrompt(k) { const p = buildPrompt(k); (navigator.clipboard ? navigator.clipboard.writeText(p) : Promise.reject()).then(() => toast("Prompt copied: paste it into Claude"), () => toast("Couldn't copy automatically")); }
+
+// ---------- NEW QUESTIONS FROM CLAUDE ----------
+function genCount(t) { return (S.myq[`${t.subj.id}|${t.code}`] || []).filter(q => q.src === "claude").length; }
+function genPanel(t) {
+  const n = genCount(t);
+  return `<section class="card gen"><h3>✦ Want new questions?</h3>
+  <p class="muted small">1. Tap the button. Claude opens with this topic ready and writes fresh flashcards, quiz and exam questions.<br>2. Copy Claude's block of questions, paste it into the box below, and tap Save. They're added to Flashcards, Quiz and Exam Qs for this topic.</p>
+  <div class="row-between"><a class="btn good" href="#" target="_blank" rel="noopener" onclick="this.href=genURL('${t.subj.id}','${esc(t.code)}')">✦ Get new questions from Claude ↗</a><button class="btn ghost" onclick="copyGenPrompt('${t.subj.id}','${esc(t.code)}')">Copy prompt instead</button></div>
+  <textarea id="genpaste" placeholder="Paste Claude's questions here (the lines starting FLASHCARD, MCQ and EXAM)"></textarea>
+  <div class="row-between"><button class="btn" onclick="importGen('${t.subj.id}','${esc(t.code)}')">Save questions</button>${n ? `<span class="muted small">${n} questions from Claude saved · <button class="link red" onclick="clearGen('${t.subj.id}','${esc(t.code)}')">Clear them</button></span>` : ""}</div></section>`;
+}
+function topicByIds(sid, code) { const subj = SUBJECTS.find(s => s.id === sid); return topicsOf(subj).find(t => t.code === code); }
+function genPrompt(sid, code) {
+  const t = topicByIds(sid, code); const outs = allOutcomes(t);
+  const weak = outs.filter(o => [1, 2].includes(peek(o.key).c)).map(o => o.txt);
+  const have = t.recall.map(r => r[0]).concat(t.exam.map(e => e[0]), (S.myq[`${sid}|${code}`] || []).map(q => q.q)).slice(0, 25);
+  const maths = sid === "maths";
+  return [
+    `I'm revising ${t.subj.name} (${t.subj.board}), topic ${t.code} "${t.name}". Please write NEW practice questions for me.`,
+    `\nSPEC POINTS FOR THIS TOPIC:\n` + outs.map(o => `- ${o.txt}`).join("\n"),
+    weak.length ? `\nI'M LEAST CONFIDENT ON (focus more questions here):\n` + weak.map(w => `- ${w}`).join("\n") : "",
+    `\nQUESTIONS I ALREADY HAVE (don't repeat these):\n` + have.map(h => `- ${h}`).join("\n"),
+    `\nWrite 8 flashcards, 4 multiple-choice questions and 3 exam-style questions in the style and command words of my exam board${maths ? ", with method-mark style mark schemes" : ", with mark-scheme points including evaluation where relevant"}.`,
+    `\nIMPORTANT: put ALL the questions in ONE code block so I can copy it straight into my revision app. Use exactly this format, one question per line, nothing else in the block:`,
+    `FLASHCARD: question || answer`,
+    `MCQ: question || A) option | B) option | C) option | D) option || correct letter || short explanation`,
+    `EXAM [marks]: question || mark scheme point ; mark scheme point ; mark scheme point`,
+    `\nExample:\nFLASHCARD: What is opportunity cost? || The value of the next best alternative forgone.\nMCQ: Which is a public good? || A) Motorway | B) Street lighting | C) Education | D) Healthcare || B || Non-rival and non-excludable.\nEXAM [8]: Examine the impact of a minimum wage on employment. || Diagram of minimum wage above equilibrium ; Excess supply of labour ; Monopsony case ; Evaluation: size of the increase`,
+    `\nAfter the code block, you can add a short tip on how to revise this topic.`
+  ].filter(Boolean).join("\n");
+}
+function genURL(sid, code) { let p = genPrompt(sid, code); if (p.length > 6500) p = p.slice(0, 6500); return "https://claude.ai/new?q=" + encodeURIComponent(p); }
+function copyGenPrompt(sid, code) { const p = genPrompt(sid, code); (navigator.clipboard ? navigator.clipboard.writeText(p) : Promise.reject()).then(() => toast("Prompt copied: paste it into Claude"), () => toast("Couldn't copy automatically")); }
+function parseGen(text) {
+  const out = []; const split = s => s.split("||").map(x => x.trim());
+  text.split("\n").forEach(raw => {
+    const line = raw.replace(/\*\*/g, "").replace(/`/g, "").replace(/^\s*([-*•]|\d+[.)])\s+/, "").trim();
+    let m;
+    if ((m = line.match(/^FLASHCARD\s*:\s*(.+)$/i))) { const [q, a] = split(m[1]); if (q && a) out.push({ type: "recall", q, a }); }
+    else if ((m = line.match(/^MCQ\s*:\s*(.+)$/i))) {
+      const [q, optsRaw, corr, ex] = split(m[1]); if (!q || !optsRaw || !corr) return;
+      const opts = optsRaw.split("|").map(o => o.replace(/^\s*[A-Da-d][).:]\s*/, "").trim()).filter(Boolean);
+      const ans = "ABCD".indexOf(corr.trim().charAt(0).toUpperCase());
+      if (opts.length >= 2 && ans >= 0 && ans < opts.length) out.push({ type: "mcq", q, opts, ans, ex: ex || "" });
+    }
+    else if ((m = line.match(/^EXAM\s*(?:\[\s*(\d+)\s*(?:marks?)?\s*\]|\((\d+)\))?\s*:\s*(.+)$/i))) {
+      const [q, pts] = split(m[3]); if (!q) return;
+      out.push({ type: "exam", q, mk: +(m[1] || m[2] || 0) || null, a: (pts || "").split(/\s*;\s*/).filter(Boolean).join("\n") });
+    }
+  });
+  return out;
+}
+function importGen(sid, code) {
+  const items = parseGen($("#genpaste").value);
+  if (!items.length) { toast("Couldn't find any questions. Paste the lines starting FLASHCARD, MCQ or EXAM"); return; }
+  const k = `${sid}|${code}`; const arr = S.myq[k] = S.myq[k] || [];
+  items.forEach((it, i) => arr.push(Object.assign({ id: "g" + Date.now() + i, src: "claude" }, it)));
+  save(true); qf = null;
+  const c = t => items.filter(x => x.type === t).length;
+  toast(`Saved ${c("recall")} flashcards, ${c("mcq")} quiz and ${c("exam")} exam questions`); refreshKeep();
+}
+async function clearGen(sid, code) {
+  if (!(await ask("Remove all the questions Claude made for this topic? Your own questions stay.", "Remove"))) return;
+  const k = `${sid}|${code}`; S.myq[k] = (S.myq[k] || []).filter(q => q.src !== "claude"); save(true); qf = null; refreshKeep();
 }
 
 // ---------- WORKSHEET ----------
@@ -1287,7 +1463,7 @@ function importFile(inp) { const f = inp.files[0]; if (!f) return; f.text().then
 async function resetAll() { if ((await ask("Delete ALL progress, notes and answers? Export a backup first if unsure.", "Continue")) && (await ask("Really reset everything? This can't be undone.", "Reset everything"))) { S = blankState(); save(true); go("/"); render(); } }
 
 // ---------- boot ----------
-load(); render();
+load(); rollover(); render();
 if ("serviceWorker" in navigator && location.protocol === "https:" && !location.hostname.endsWith("claude.ai") && window.self === window.top) { navigator.serviceWorker.register("sw.js").catch(() => {}); }
 
 </script>

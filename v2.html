@@ -114,6 +114,8 @@ b.carry1,.pill.carry1{color:var(--amber)}.pill.carry2{color:var(--red);border-co
 .legend2{display:flex;gap:16px;color:var(--mut);margin-top:8px}.sw{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}.sw.carry1{background:var(--amber)}.sw.carry2{background:var(--red)}
 .acts{display:flex;flex-direction:column;gap:8px}.act{padding:8px 0;border-bottom:1px solid var(--line)}
 .paste{margin-top:12px}
+.gen{border:1px solid #3a428a;background:linear-gradient(180deg,#1b2040,#171b2e)}.gen h3{margin-top:0}
+.link{background:none;border:none;color:#9fb0ff;font:inherit;font-weight:600;cursor:pointer;padding:0}.link.red{color:var(--red)}
 .modal{position:fixed;inset:0;background:rgba(5,7,15,.7);display:grid;place-items:center;z-index:30;padding:20px}.mbox{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;max-width:420px;width:100%}.mbox p{margin:0 0 16px;font-size:16px}
 @media (max-width:900px){.statboxes{grid-template-columns:1fr 1fr}}
 @media (max-width:760px){.paper{grid-template-columns:1fr}.opts{grid-template-columns:1fr}.wk{grid-template-columns:auto 1fr}.wk .ragbar,.wk .small{display:none}}
@@ -168,6 +170,7 @@ details.blk summary{font-weight:700;cursor:pointer;color:var(--txt)}
 .bnav button.on{color:#c9d0ff}.bi{font-size:21px;line-height:1.1}
 .card{border-radius:20px;border:none}
 @media print{.bnav{display:none!important}}
+#toast{bottom:calc(84px + env(safe-area-inset-bottom))}
 
 </style>
 </head>
@@ -1301,6 +1304,7 @@ async function delCustom(sid, code, i) { if (!(await ask("Delete this spec point
   for (let j = i; j <= arr.length; j++) { const a = `${k}|c${j}`, b = `${k}|c${j + 1}`; if (S.o[b]) S.o[a] = S.o[b]; else delete S.o[a]; } delete S.o[`${k}|c${arr.length}`]; save(); refreshKeep(); }
 
 function myQs(t, type) { return (S.myq[`${t.subj.id}|${t.code}`] || []).filter(q => q.type === type); }
+function ownQs(t, type) { return myQs(t, type).filter(q => q.src !== "claude"); }
 function tabQF(body, t) {
   const cards = t.recall.map(([q, a]) => ({ q, a })).concat(myQs(t, "recall").map(x => ({ q: x.q, a: x.a, mine: 1 })));
   if (!qf || qf.code !== t.code || qf.subj !== t.subj.id) qf = { code: t.code, subj: t.subj.id, order: shuffle(cards.map((_, i) => i)), i: 0, show: false, right: 0, done: 0 };
@@ -1308,12 +1312,12 @@ function tabQF(body, t) {
   body.innerHTML = `<section class="card qf">${cards.length ? finished ? `<div class="center"><div class="big">${qf.right}/${qf.done}</div><p class="muted">Quick-fire done.</p><button class="btn" onclick="qf=null;render()">Go again (shuffled)</button></div>` :
     `<div class="muted small">Card ${qf.i + 1} of ${cards.length} · ${qf.right} right so far</div><div class="flash" onclick="qf.show=true;render()"><div class="fq">${esc(c.q)}</div>${qf.show ? `<div class="fa">${esc(c.a)}</div>` : `<div class="muted small">Tap to reveal</div>`}</div>
     ${qf.show ? `<div class="center"><button class="btn bad" onclick="qfMark(0)">✗ Didn't know</button> <button class="btn good" onclick="qfMark(1)">✓ Got it</button></div>` : ""}` : `<p class="muted">No flashcards yet. Add one below.</p>`}</section>
-  ${addQForm(t, "recall")}`;
+  ${genPanel(t)}${addQForm(t, "recall")}`;
 }
 function qfMark(ok) { qf.done++; if (ok) qf.right++; qf.i++; qf.show = false; render(); }
 function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 function addQForm(t, type) {
-  const mine = myQs(t, type);
+  const mine = ownQs(t, type);
   return `<section class="card"><h3>Add your own ${type === "recall" ? "flashcard" : "exam question"}</h3>
   ${mine.length ? `<ul class="mine">${mine.map(m => `<li>${esc(m.q)} <button class="x" onclick="delMyQ('${t.subj.id}','${esc(t.code)}','${esc(m.id)}')">✕</button></li>`).join("")}</ul>` : ""}
   <textarea id="myq" placeholder="${type === "recall" ? "Question" : "Question (e.g. from a past paper: 'June 2023 P1 Q6c …')"}"></textarea>
@@ -1326,18 +1330,19 @@ function delMyQ(sid, code, id) { const k = `${sid}|${code}`; S.myq[k] = (S.myq[k
 
 const mcqPicked = {};
 function tabMCQ(body, t) {
-  body.innerHTML = `<section class="card">${t.mcq.length ? t.mcq.map(([q, opts, ans, ex], qi) => { const k = `${t.subj.id}|${t.code}|${qi}`; const p = mcqPicked[k]; return `<div class="mcq"><div class="mq">${qi + 1}. ${esc(q)}</div><div class="opts">${opts.map((o, oi) => `<button class="opt ${p == null ? "" : oi === ans ? "right" : oi === p ? "wrong" : "dim"}" ${p != null ? "disabled" : ""} onclick="pick('${esc(k)}',${oi})">${"ABCD"[oi]}. ${esc(o)}</button>`).join("")}</div>${p != null ? `<div class="expl ${p === ans ? "ok" : "no"}">${p === ans ? "Correct!" : "Not quite."} ${esc(ex)}</div>` : ""}</div>`; }).join("") : `<p class="muted">No MCQs for this topic yet.</p>`}
-  <button class="btn ghost" onclick="for(const k in mcqPicked) if(k.startsWith('${t.subj.id}|${esc(t.code)}|')) delete mcqPicked[k];render()">Reset answers</button></section>`;
+  const all = t.mcq.concat(myQs(t, "mcq").map(m => [m.q, m.opts, m.ans, m.ex]));
+  body.innerHTML = `<section class="card">${all.length ? all.map(([q, opts, ans, ex], qi) => { const k = `${t.subj.id}|${t.code}|${qi}`; const p = mcqPicked[k]; return `<div class="mcq"><div class="mq">${qi + 1}. ${esc(q)}</div><div class="opts">${opts.map((o, oi) => `<button class="opt ${p == null ? "" : oi === ans ? "right" : oi === p ? "wrong" : "dim"}" ${p != null ? "disabled" : ""} onclick="pick('${esc(k)}',${oi})">${"ABCD"[oi]}. ${esc(o)}</button>`).join("")}</div>${p != null ? `<div class="expl ${p === ans ? "ok" : "no"}">${p === ans ? "Correct!" : "Not quite."} ${esc(ex)}</div>` : ""}</div>`; }).join("") : `<p class="muted">No MCQs for this topic yet.</p>`}
+  <button class="btn ghost" onclick="for(const k in mcqPicked) if(k.startsWith('${t.subj.id}|${esc(t.code)}|')) delete mcqPicked[k];render()">Reset answers</button></section>` + genPanel(t);
 }
 function pick(k, i) { mcqPicked[k] = i; refreshKeep(); }
 
-function examQs(t) { return t.exam.map(([q, mk, pts], i) => ({ id: `${t.subj.id}|${t.code}|x${i}`, q, mk, pts })).concat(myQs(t, "exam").map(m => ({ id: `${t.subj.id}|${t.code}|${m.id}`, q: m.q, mk: m.mk, pts: (m.a || "").split("\n").filter(Boolean), mine: 1 }))); }
+function examQs(t) { return t.exam.map(([q, mk, pts], i) => ({ id: `${t.subj.id}|${t.code}|x${i}`, q, mk, pts })).concat(myQs(t, "exam").map(m => ({ id: `${t.subj.id}|${t.code}|${m.id}`, q: m.q, mk: m.mk, pts: (m.a || "").split("\n").filter(Boolean), mine: 1, src: m.src }))); }
 function tabExam(body, t) {
   const qs = examQs(t);
-  body.innerHTML = qs.map((x, i) => `<section class="card exq"><div class="row-between"><b>Question ${i + 1}${x.mine ? " (yours)" : ""}</b>${x.mk ? `<span class="pill">${x.mk} marks</span>` : ""}</div><p class="eq">${esc(x.q)}</p>
+  body.innerHTML = qs.map((x, i) => `<section class="card exq"><div class="row-between"><b>Question ${i + 1}${x.src === "claude" ? " ✦ new" : x.mine ? " (yours)" : ""}</b>${x.mk ? `<span class="pill">${x.mk} marks</span>` : ""}</div><p class="eq">${esc(x.q)}</p>
   <textarea class="ans" placeholder="Write your answer here (it saves automatically)…" data-id="${esc(x.id)}" oninput="S.ans[this.dataset.id]=this.value;save()">${esc(S.ans[x.id] || "")}</textarea>
   <div class="row-between"><details><summary>Show mark scheme / key points</summary><ul>${x.pts.map(p => `<li>${esc(p)}</li>`).join("")}</ul></details>
-  <label class="small muted">My mark <input class="mk" type="number" min="0" ${x.mk ? `max="${x.mk}"` : ""} value="${esc(S.marks[x.id] ?? "")}" onchange="S.marks['${esc(x.id)}']=this.value;save()"> ${x.mk ? "/ " + x.mk : ""}</label></div></section>`).join("") + addQForm(t, "exam");
+  <label class="small muted">My mark <input class="mk" type="number" min="0" ${x.mk ? `max="${x.mk}"` : ""} value="${esc(S.marks[x.id] ?? "")}" onchange="S.marks['${esc(x.id)}']=this.value;save()"> ${x.mk ? "/ " + x.mk : ""}</label></div></section>`).join("") + genPanel(t) + addQForm(t, "exam");
 }
 
 // ---------- WEEK ----------
@@ -1398,6 +1403,71 @@ function buildPrompt(k) {
 }
 function claudeURL(k) { let p = buildPrompt(k); if (p.length > 6000) p = p.slice(0, 6000) + "\n…"; return "https://claude.ai/new?q=" + encodeURIComponent(p); }
 function copyPrompt(k) { const p = buildPrompt(k); (navigator.clipboard ? navigator.clipboard.writeText(p) : Promise.reject()).then(() => toast("Prompt copied: paste it into Claude"), () => toast("Couldn't copy automatically")); }
+
+// ---------- NEW QUESTIONS FROM CLAUDE ----------
+function genCount(t) { return (S.myq[`${t.subj.id}|${t.code}`] || []).filter(q => q.src === "claude").length; }
+function genPanel(t) {
+  const n = genCount(t);
+  return `<section class="card gen"><h3>✦ Want new questions?</h3>
+  <p class="muted small">1. Tap the button. Claude opens with this topic ready and writes fresh flashcards, quiz and exam questions.<br>2. Copy Claude's block of questions, paste it into the box below, and tap Save. They're added to Flashcards, Quiz and Exam Qs for this topic.</p>
+  <div class="row-between"><a class="btn good" href="#" target="_blank" rel="noopener" onclick="this.href=genURL('${t.subj.id}','${esc(t.code)}')">✦ Get new questions from Claude ↗</a><button class="btn ghost" onclick="copyGenPrompt('${t.subj.id}','${esc(t.code)}')">Copy prompt instead</button></div>
+  <textarea id="genpaste" placeholder="Paste Claude's questions here (the lines starting FLASHCARD, MCQ and EXAM)"></textarea>
+  <div class="row-between"><button class="btn" onclick="importGen('${t.subj.id}','${esc(t.code)}')">Save questions</button>${n ? `<span class="muted small">${n} questions from Claude saved · <button class="link red" onclick="clearGen('${t.subj.id}','${esc(t.code)}')">Clear them</button></span>` : ""}</div></section>`;
+}
+function topicByIds(sid, code) { const subj = SUBJECTS.find(s => s.id === sid); return topicsOf(subj).find(t => t.code === code); }
+function genPrompt(sid, code) {
+  const t = topicByIds(sid, code); const outs = allOutcomes(t);
+  const weak = outs.filter(o => [1, 2].includes(peek(o.key).c)).map(o => o.txt);
+  const have = t.recall.map(r => r[0]).concat(t.exam.map(e => e[0]), (S.myq[`${sid}|${code}`] || []).map(q => q.q)).slice(0, 25);
+  const maths = sid === "maths";
+  return [
+    `I'm revising ${t.subj.name} (${t.subj.board}), topic ${t.code} "${t.name}". Please write NEW practice questions for me.`,
+    `\nSPEC POINTS FOR THIS TOPIC:\n` + outs.map(o => `- ${o.txt}`).join("\n"),
+    weak.length ? `\nI'M LEAST CONFIDENT ON (focus more questions here):\n` + weak.map(w => `- ${w}`).join("\n") : "",
+    `\nQUESTIONS I ALREADY HAVE (don't repeat these):\n` + have.map(h => `- ${h}`).join("\n"),
+    `\nWrite 8 flashcards, 4 multiple-choice questions and 3 exam-style questions in the style and command words of my exam board${maths ? ", with method-mark style mark schemes" : ", with mark-scheme points including evaluation where relevant"}.`,
+    `\nIMPORTANT: put ALL the questions in ONE code block so I can copy it straight into my revision app. Use exactly this format, one question per line, nothing else in the block:`,
+    `FLASHCARD: question || answer`,
+    `MCQ: question || A) option | B) option | C) option | D) option || correct letter || short explanation`,
+    `EXAM [marks]: question || mark scheme point ; mark scheme point ; mark scheme point`,
+    `\nExample:\nFLASHCARD: What is opportunity cost? || The value of the next best alternative forgone.\nMCQ: Which is a public good? || A) Motorway | B) Street lighting | C) Education | D) Healthcare || B || Non-rival and non-excludable.\nEXAM [8]: Examine the impact of a minimum wage on employment. || Diagram of minimum wage above equilibrium ; Excess supply of labour ; Monopsony case ; Evaluation: size of the increase`,
+    `\nAfter the code block, you can add a short tip on how to revise this topic.`
+  ].filter(Boolean).join("\n");
+}
+function genURL(sid, code) { let p = genPrompt(sid, code); if (p.length > 6500) p = p.slice(0, 6500); return "https://claude.ai/new?q=" + encodeURIComponent(p); }
+function copyGenPrompt(sid, code) { const p = genPrompt(sid, code); (navigator.clipboard ? navigator.clipboard.writeText(p) : Promise.reject()).then(() => toast("Prompt copied: paste it into Claude"), () => toast("Couldn't copy automatically")); }
+function parseGen(text) {
+  const out = []; const split = s => s.split("||").map(x => x.trim());
+  text.split("\n").forEach(raw => {
+    const line = raw.replace(/\*\*/g, "").replace(/`/g, "").replace(/^\s*([-*•]|\d+[.)])\s+/, "").trim();
+    let m;
+    if ((m = line.match(/^FLASHCARD\s*:\s*(.+)$/i))) { const [q, a] = split(m[1]); if (q && a) out.push({ type: "recall", q, a }); }
+    else if ((m = line.match(/^MCQ\s*:\s*(.+)$/i))) {
+      const [q, optsRaw, corr, ex] = split(m[1]); if (!q || !optsRaw || !corr) return;
+      const opts = optsRaw.split("|").map(o => o.replace(/^\s*[A-Da-d][).:]\s*/, "").trim()).filter(Boolean);
+      const ans = "ABCD".indexOf(corr.trim().charAt(0).toUpperCase());
+      if (opts.length >= 2 && ans >= 0 && ans < opts.length) out.push({ type: "mcq", q, opts, ans, ex: ex || "" });
+    }
+    else if ((m = line.match(/^EXAM\s*(?:\[\s*(\d+)\s*(?:marks?)?\s*\]|\((\d+)\))?\s*:\s*(.+)$/i))) {
+      const [q, pts] = split(m[3]); if (!q) return;
+      out.push({ type: "exam", q, mk: +(m[1] || m[2] || 0) || null, a: (pts || "").split(/\s*;\s*/).filter(Boolean).join("\n") });
+    }
+  });
+  return out;
+}
+function importGen(sid, code) {
+  const items = parseGen($("#genpaste").value);
+  if (!items.length) { toast("Couldn't find any questions. Paste the lines starting FLASHCARD, MCQ or EXAM"); return; }
+  const k = `${sid}|${code}`; const arr = S.myq[k] = S.myq[k] || [];
+  items.forEach((it, i) => arr.push(Object.assign({ id: "g" + Date.now() + i, src: "claude" }, it)));
+  save(true); qf = null;
+  const c = t => items.filter(x => x.type === t).length;
+  toast(`Saved ${c("recall")} flashcards, ${c("mcq")} quiz and ${c("exam")} exam questions`); refreshKeep();
+}
+async function clearGen(sid, code) {
+  if (!(await ask("Remove all the questions Claude made for this topic? Your own questions stay.", "Remove"))) return;
+  const k = `${sid}|${code}`; S.myq[k] = (S.myq[k] || []).filter(q => q.src !== "claude"); save(true); qf = null; refreshKeep();
+}
 
 // ---------- WORKSHEET ----------
 function tabWS(body, t) {
