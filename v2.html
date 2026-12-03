@@ -1,0 +1,1522 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Revision (v2)</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Revision">
+<meta name="theme-color" content="#0e1120">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-180.png">
+<link rel="manifest" href="manifest-v2.json">
+<style>
+:root{--bg:#0e1120;--card:#171b2e;--card2:#1e2340;--line:#2a3052;--track:#262c4a;--txt:#e9ebf5;--mut:#8f95b2;--red:#f56565;--amber:#f6ad55;--green:#48bb78;--acc:#7c9cff}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{background:var(--bg)}
+body{margin:0;background:var(--bg);color:var(--txt);font:15px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif;padding:env(safe-area-inset-top) env(safe-area-inset-right) calc(env(safe-area-inset-bottom) + 24px) env(safe-area-inset-left)}
+#main{max-width:1180px;margin:0 auto;padding:0 18px}
+h1{font-size:22px;margin:0;letter-spacing:-.01em}h2{font-size:17px;margin:0 0 12px}h3{font-size:15px;margin:10px 0}h4{font-size:16px;margin:8px 0 2px}
+.muted{color:var(--mut)}.small{font-size:12.5px}.dim{color:var(--mut)}
+.top{display:flex;justify-content:space-between;align-items:center;padding:16px 0 10px;gap:10px;position:sticky;top:0;background:linear-gradient(var(--bg) 85%,transparent);z-index:5}
+.top-l{display:flex;gap:12px;align-items:center}.top-r{display:flex;gap:8px;align-items:center}
+.logo{width:38px;height:38px;border-radius:11px;background:linear-gradient(135deg,#7c9cff,#b794f4);display:grid;place-items:center;font-size:20px;color:#0e1120;font-weight:800}
+.sub{color:var(--mut);font-size:13px}
+#saved{font-size:12px;color:var(--green);opacity:0;transition:opacity .3s}#saved.on{opacity:1}
+.btn{display:inline-block;background:var(--card2);color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:8px 14px;font:inherit;font-weight:600;cursor:pointer;text-decoration:none;white-space:nowrap}
+.btn:active{transform:scale(.97)}.btn.ghost{background:transparent}.btn.good{background:#1f4d36;border-color:#2f7a52}.btn.bad{background:#4d1f26;border-color:#7a2f3a}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding:4px 0 14px;scrollbar-width:none}.tabs::-webkit-scrollbar{display:none}
+.tab{background:var(--card);border:1px solid var(--line);color:var(--txt);border-radius:10px;padding:8px 16px;font:inherit;font-weight:600;cursor:pointer;white-space:nowrap}
+.tab.on{background:#2b3270;border-color:#5865d8;color:#c9d0ff}
+.tabs.inner{padding-top:0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:16px}
+.row-between{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px;margin-bottom:0}
+.grid3 .card{cursor:pointer;border-top:3px solid var(--acc)}
+.count .big{font-size:30px;font-weight:800;margin:4px 0}.big{font-size:30px;font-weight:800}
+.ring{position:relative;display:inline-grid;place-items:center}.ring svg{position:absolute;inset:0}
+.ring-in{position:relative;text-align:center;line-height:1.1}.ring-in b{font-size:15px}.ring-in small{display:block;font-size:9.5px;color:var(--mut);text-transform:uppercase;letter-spacing:.06em;margin-top:2px}
+.rings{display:flex;gap:14px;align-items:center;margin:12px 0 4px}.rings.sm{gap:10px}
+.ringlbl{display:grid;grid-template-columns:repeat(3,64px);gap:14px;font-size:11px;color:var(--mut);text-align:center;margin-bottom:10px}.ringlbl.sm{grid-template-columns:repeat(3,50px);gap:10px;font-size:10px}
+.rings.sm .ring-in b{font-size:11.5px}
+.ragbar{display:flex;height:7px;border-radius:5px;background:var(--track);overflow:hidden;margin:6px 0}.ragbar span{display:block;height:100%}
+.overall{display:flex;gap:24px;align-items:center;flex-wrap:wrap}.overall .rings{margin:0}
+.statboxes{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;flex:1;min-width:300px}
+.statbox{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:12px}.statbox .lbl{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}.statbox .val{font-size:28px;font-weight:800}
+.conf{margin-top:14px}
+.papers{display:flex;flex-direction:column;gap:10px}
+.paper{display:grid;grid-template-columns:1fr auto auto;gap:10px;align-items:center;background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+input,textarea{background:#0f1326;color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:9px 11px;font:inherit;width:100%}
+input[type=date]{width:auto;color-scheme:dark}input[type=checkbox]{width:auto}
+textarea{min-height:90px;resize:vertical;margin:6px 0}
+.links{display:flex;gap:14px;flex-wrap:wrap;margin-top:12px}.links a{color:#9fb0ff;font-size:13px}
+.sect{color:var(--mut);letter-spacing:.12em;font-size:13px;margin:22px 0 10px}
+.topicgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
+.topic{cursor:pointer;border-top:3px solid var(--acc);margin:0}
+.tag{font-weight:800;font-size:13px;background:var(--card2);border:1px solid var(--line);padding:3px 8px;border-radius:7px}
+.pill{font-size:11.5px;background:var(--card2);border:1px solid var(--line);padding:3px 9px;border-radius:20px;color:var(--mut);white-space:nowrap}
+.pill.c1{color:var(--red);border-color:#7a2f3a}.pill.c2{color:var(--amber);border-color:#7a5a2f}.pill.c3{color:var(--green);border-color:#2f7a52}
+.plan{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.plan li{display:grid;grid-template-columns:10px 1fr auto;gap:12px;align-items:center;background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:10px 12px;cursor:pointer}
+.dot{width:10px;height:10px;border-radius:50%}
+.weak{display:flex;flex-direction:column;gap:8px}.wk{display:grid;grid-template-columns:auto 1fr auto 120px;gap:12px;align-items:center;cursor:pointer;padding:6px 0;border-bottom:1px solid var(--line)}
+.note-banner{background:#2a2410;border-color:#6b5a1f;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.tophead{display:flex;gap:20px;align-items:center;flex-wrap:wrap}
+.outs{display:flex;flex-direction:column;gap:10px;margin-top:10px}
+.out{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:12px}
+.out-top{display:flex;gap:12px;justify-content:space-between;align-items:flex-start;flex-wrap:wrap}
+.out-txt{flex:1;min-width:240px}.out-ctl{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.chips{display:flex;gap:6px}
+.chip{border:1px solid var(--line);background:transparent;color:var(--mut);border-radius:20px;padding:6px 11px;font:inherit;font-size:12.5px;font-weight:600;cursor:pointer}
+.chip.on{background:color-mix(in srgb,var(--c) 22%,transparent);border-color:var(--c);color:var(--c)}
+.chip.note.has{color:#ffd78a;border-color:#7a5a2f}
+.rag{display:flex;gap:4px}.rg{width:34px;height:32px;border-radius:9px;border:1px solid var(--line);background:transparent;color:var(--mut);font-weight:800;cursor:pointer}
+.rg.r1.on{background:var(--red);color:#1a0b0d;border-color:var(--red)}.rg.r2.on{background:var(--amber);color:#1a120b;border-color:var(--amber)}.rg.r3.on{background:var(--green);color:#0b1a12;border-color:var(--green)}
+.notebox textarea{margin-top:10px}
+.x{background:none;border:none;color:var(--mut);cursor:pointer;font-size:13px}
+.addrow{display:flex;gap:8px;margin-top:12px}
+.flash{background:var(--card2);border:1px solid var(--line);border-radius:16px;min-height:200px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:24px;margin:12px 0;cursor:pointer}
+.fq{font-size:20px;font-weight:700;margin-bottom:14px}.fa{font-size:17px;color:#a8f0c6}
+.center{text-align:center}
+.mcq{padding:12px 0;border-bottom:1px solid var(--line)}.mq{font-weight:600;margin-bottom:8px}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.opt{text-align:left;background:var(--card2);border:1px solid var(--line);color:var(--txt);border-radius:10px;padding:10px 12px;font:inherit;cursor:pointer}
+.opt.right{background:#1f4d36;border-color:var(--green)}.opt.wrong{background:#4d1f26;border-color:var(--red)}.opt.dim{opacity:.5}
+.expl{margin-top:8px;font-size:14px;padding:8px 10px;border-radius:9px}.expl.ok{background:#173326}.expl.no{background:#331a1d}
+.exq .eq{font-size:16px;font-weight:600}.ans{min-height:160px}
+details summary{cursor:pointer;color:#9fb0ff;font-weight:600}
+.mk{width:70px;display:inline-block}
+.mine{padding-left:18px}
+.optgrp{margin:12px 0}.opts2{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.optc{background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:8px 12px;cursor:pointer}.optc.on{border-color:#5865d8;background:#2b3270}
+.danger{border-color:#5a2a30}
+#toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);background:#2b3270;color:#fff;padding:10px 16px;border-radius:12px;opacity:0;transition:.25s;pointer-events:none;z-index:20}#toast.on{opacity:1;transform:translateX(-50%)}
+/* worksheet */
+.ws-preview{background:#fff;border-radius:12px;padding:6px;max-height:70vh;overflow:auto}
+.ws{background:#fff;color:#111;padding:28px 34px;font-family:Georgia,"Times New Roman",serif}
+.ws-head{border-bottom:2px solid #111;padding-bottom:10px;margin-bottom:16px}.ws-head h2{font-size:22px;margin:6px 0}
+.ws-meta{display:flex;gap:24px;font-size:13px}
+.ws h3{font-family:-apple-system,sans-serif;font-size:14px;text-transform:uppercase;letter-spacing:.08em;margin-top:22px;border-bottom:1px solid #999}
+.wsq{margin:14px 0}.wsq p{break-after:avoid}.wsq p{margin:4px 0 8px}
+.wtag{font-family:-apple-system,sans-serif;font-size:11px;border:1px solid #999;border-radius:4px;padding:1px 4px}
+.lines .ln{height:30px;border-bottom:1px solid #b8bccc}
+.pb{break-before:page}
+#print{display:none}
+.wkcard{cursor:pointer}.wkbar{height:8px;background:var(--track);border-radius:6px;overflow:hidden;margin:10px 0 6px}.wkbar span{display:block;height:100%;background:linear-gradient(90deg,#7c9cff,#4fd1a5)}
+.tasks{list-style:none;padding:0;margin:12px 0;display:flex;flex-direction:column;gap:8px}
+.task{display:flex;align-items:center;gap:10px;background:var(--card2);border:1px solid var(--line);border-left:4px solid var(--line);border-radius:12px;padding:10px 12px}
+.task label{display:flex;gap:10px;align-items:center;flex:1;cursor:pointer}.task input{width:22px;height:22px;accent-color:#4fd1a5}
+.task.carry1{border-left-color:var(--amber);background:#2a2214}.task.carry2{border-left-color:var(--red);background:#2e171b}
+.task.done span{text-decoration:line-through;color:var(--mut)}.task.done{opacity:.6}.task.moved{opacity:.45}
+b.carry1,.pill.carry1{color:var(--amber)}.pill.carry2{color:var(--red);border-color:#7a2f3a}.pill.carry1{border-color:#7a5a2f}
+.legend2{display:flex;gap:16px;color:var(--mut);margin-top:8px}.sw{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}.sw.carry1{background:var(--amber)}.sw.carry2{background:var(--red)}
+.acts{display:flex;flex-direction:column;gap:8px}.act{padding:8px 0;border-bottom:1px solid var(--line)}
+.paste{margin-top:12px}
+.modal{position:fixed;inset:0;background:rgba(5,7,15,.7);display:grid;place-items:center;z-index:30;padding:20px}.mbox{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;max-width:420px;width:100%}.mbox p{margin:0 0 16px;font-size:16px}
+@media (max-width:900px){.statboxes{grid-template-columns:1fr 1fr}}
+@media (max-width:760px){.paper{grid-template-columns:1fr}.opts{grid-template-columns:1fr}.wk{grid-template-columns:auto 1fr}.wk .ragbar,.wk .small{display:none}}
+@media print{
+  body{background:#fff;padding:0}#toast{display:none!important}
+  body.printing #main{display:none!important}
+  body.printing #print{display:block}
+  .ws{padding:0}
+  @page{margin:16mm}
+}
+/* ===== v2: calmer layout ===== */
+body{font-size:17px;padding-bottom:calc(env(safe-area-inset-bottom) + 90px)}
+#main{max-width:760px}
+.v2h{padding:22px 0 14px;position:relative}.v2h h1{font-size:30px;letter-spacing:-.02em;line-height:1.15}.v2h .sub{font-size:15px;margin-top:4px}
+.v2h #saved{position:absolute;right:0;top:26px}
+.back{background:none;border:none;color:#9fb0ff;font:inherit;font-weight:600;padding:0 0 8px;cursor:pointer}
+.blk{background:var(--card);border-radius:20px;padding:18px 18px;margin-bottom:14px;border:none}
+.lbl{font-size:13px;font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:.06em;margin-bottom:10px}
+.lbl2{font-size:13px;color:var(--mut);margin:14px 0 6px}
+.soft{color:var(--mut);margin:0}.link{background:none;border:none;color:#9fb0ff;font:inherit;font-weight:600;cursor:pointer;padding:6px 0;text-decoration:none}.link.red{color:var(--red)}
+.todo{list-style:none;margin:0;padding:0}.todo li{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}.todo li:last-child{border:none}
+.todo label{display:flex;gap:12px;align-items:center;flex:1}.todo input{width:24px;height:24px;accent-color:#4fd1a5}
+.todo em{font-style:normal;font-size:12px;font-weight:700;padding:3px 9px;border-radius:20px}
+.todo li.carry1 em{background:#3a2c12;color:var(--amber)}.todo li.carry2 em{background:#3d1a1f;color:var(--red)}
+.todo li.carry1 span{color:#ffd9a0}.todo li.carry2 span{color:#ffb3b3}
+.focus,.srow,.trow{display:grid;width:100%;text-align:left;background:none;border:none;color:var(--txt);font:inherit;cursor:pointer;padding:12px 0;border-bottom:1px solid var(--line)}
+.focus:last-child,.srow:last-child,.trow:last-child{border:none}
+.focus{grid-template-columns:14px 1fr auto;gap:12px;align-items:center}.focus small{display:block;color:var(--mut);font-size:13px}.focus b{color:var(--mut)}
+.cdot{width:12px;height:12px;border-radius:50%;display:inline-block;flex:none}
+.srow{grid-template-columns:1fr;gap:4px}.sname{font-weight:700;font-size:18px}.sname::before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--c);margin-right:10px}.smeta{color:var(--mut);font-size:14px}
+.pbar{height:6px;background:var(--track);border-radius:4px;overflow:hidden;margin-top:6px;grid-column:1/-1}.pbar span{display:block;height:100%;border-radius:4px}
+.hero .bignum{font-size:46px;font-weight:800;line-height:1;color:var(--c)}.hero .soft{margin:6px 0 4px}
+.mini{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:12px;font-size:14px;color:var(--mut)}
+details.blk summary{font-weight:700;cursor:pointer;color:var(--txt)}
+.prow{display:grid;grid-template-columns:1fr auto auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}.prow a{color:#9fb0ff;font-size:14px}
+.hint{width:100%;background:#2a2410;color:#ffd78a;border:none;border-radius:14px;padding:12px;font:inherit;margin-bottom:14px;cursor:pointer}
+.trow{grid-template-columns:1fr auto;gap:2px 12px;align-items:center}.tname{font-weight:600}.tname small{display:block;color:var(--mut);font-size:13px;font-weight:400}.tpct{color:var(--mut);font-size:14px}
+.seg{display:flex;background:var(--card);border-radius:14px;padding:4px;margin-bottom:14px;overflow-x:auto}
+.seg button{flex:1;background:none;border:none;color:var(--mut);font:inherit;font-size:15px;font-weight:600;padding:9px 10px;border-radius:10px;cursor:pointer;white-space:nowrap}.seg button.on{background:#2b3270;color:#fff}
+.pts{display:flex;flex-direction:column;gap:8px;margin:10px 0}
+.pt{background:var(--card);border-radius:16px;border:1px solid transparent;padding:0}.pt.open{border-color:#3a428a}
+.pthead{display:grid;grid-template-columns:14px 1fr auto;gap:12px;align-items:center;width:100%;background:none;border:none;color:var(--txt);font:inherit;text-align:left;padding:14px 16px;cursor:pointer}
+.ticks{display:flex;gap:4px;align-items:center}.tk{width:8px;height:8px;border-radius:50%;background:var(--track)}.tk.on{background:#4fd1a5}.hasn{font-style:normal;color:#ffd78a;font-size:13px;margin-left:4px}
+.ptbody{padding:0 16px 16px}
+.big3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.big3 button{background:var(--card2);border:1px solid var(--line);color:var(--txt);font:inherit;font-size:15px;font-weight:600;border-radius:12px;padding:12px 6px;cursor:pointer}
+.big3 button.on{background:#1f4d36;border-color:#2f7a52}
+.big3.conf .c1.on{background:var(--red);color:#1a0b0d;border-color:var(--red)}.big3.conf .c2.on{background:var(--amber);color:#1a120b;border-color:var(--amber)}.big3.conf .c3.on{background:var(--green);color:#0b1a12;border-color:var(--green)}
+.pt .notebox textarea{margin-top:0}
+.bnav{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:space-around;background:rgba(16,19,36,.94);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);padding:8px 8px calc(8px + env(safe-area-inset-bottom));z-index:15}
+.bnav button{background:none;border:none;color:var(--mut);font:inherit;font-size:12px;font-weight:600;display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 10px;cursor:pointer;min-width:56px}
+.bnav button.on{color:#c9d0ff}.bi{font-size:21px;line-height:1.1}
+.card{border-radius:20px;border:none}
+@media print{.bnav{display:none!important}}
+
+</style>
+</head>
+<body>
+<div id="main"></div>
+<div id="print"></div>
+<div id="toast"></div>
+<script>
+// Edexcel A Level Economics A (9EC0)
+// topic: [code, name, paper, outcomes[], recall[[q,a]], mcq[[q,[opts],correctIndex,explanation]], exam[[q,marks,[markscheme points]]]]
+const ECON = {
+  id: "econ", name: "Economics A", board: "Edexcel A Level · 9EC0", color: "#7c8cff",
+  papers: [
+    { id: "P1", name: "Paper 1 – Markets and business behaviour", short: "Paper 1", link: "https://www.physicsandmathstutor.com/past-papers/a-level-economics/edexcel-a-paper-1/" },
+    { id: "P2", name: "Paper 2 – The national and global economy", short: "Paper 2", link: "https://www.physicsandmathstutor.com/past-papers/a-level-economics/edexcel-a-paper-2/" },
+    { id: "P3", name: "Paper 3 – Microeconomics and macroeconomics (synoptic, all themes)", short: "Paper 3", link: "https://www.physicsandmathstutor.com/past-papers/a-level-economics/edexcel-a-paper-3/" }
+  ],
+  extraLinks: [
+    { label: "PMT Edexcel A revision notes", url: "https://www.physicsandmathstutor.com/economics-revision/a-level-edexcel-a/" },
+    { label: "Save My Exams past papers", url: "https://www.savemyexams.com/a-level/economics/edexcel/a/past-papers/" },
+    { label: "Pearson official past papers", url: "https://qualifications.pearson.com/en/support/support-topics/exams/past-papers.html" }
+  ],
+  topics: [
+    ["EC1.1", "Nature of economics", "P1", [
+      "1.1.1 Economics as a social science: models, assumptions and ceteris paribus",
+      "1.1.1 Difficulties of controlled experiments in economics",
+      "1.1.2 Positive and normative statements; role of value judgements",
+      "1.1.3 The economic problem: scarcity, unlimited wants, finite resources",
+      "1.1.3 Opportunity cost and the four factors of production",
+      "1.1.3 Renewable vs non-renewable resources",
+      "1.1.4 PPF: shape, points inside/on/outside the curve",
+      "1.1.4 PPF: shifts, movements along, and opportunity cost",
+      "1.1.4 Capital vs consumer goods and economic growth on a PPF",
+      "1.1.5 Specialisation and the division of labour (Adam Smith)",
+      "1.1.5 Advantages and disadvantages of specialisation for trade",
+      "1.1.5 Functions of money: medium of exchange, store of value, unit of account, standard of deferred payment",
+      "1.1.6 Free market economies (Hayek) – advantages and disadvantages",
+      "1.1.6 Command economies (Marx) – advantages and disadvantages",
+      "1.1.6 Mixed economies and the role of the state"
+    ], [
+      ["What is opportunity cost?", "The value of the next best alternative forgone when a choice is made."],
+      ["Difference between positive and normative statements?", "Positive statements can be tested against evidence; normative statements contain value judgements (often use 'should')."],
+      ["Name the four functions of money.", "Medium of exchange, store of value, unit of account, standard of deferred payment."]
+    ], [
+      ["An outward shift of a country's PPF is most likely caused by:", ["A fall in unemployment", "An improvement in technology", "A movement of resources from capital to consumer goods", "A rise in the price level"], 1, "Technology increases productive potential, shifting the whole PPF outwards. Falling unemployment moves a point from inside the curve towards it."]
+    ], [
+      ["With the help of a production possibility frontier diagram, explain the effect of an increase in investment in capital goods on an economy.", 5, ["Correct PPF diagram with outward shift (2 marks)", "Opportunity cost: fewer consumer goods now", "More capital → higher productive capacity in future", "Link to long-run economic growth"]],
+      ["Discuss the advantages and disadvantages of a free market economy.", 10, ["Price mechanism allocates resources efficiently (signalling, incentive, rationing)", "Consumer sovereignty; competition drives innovation (Hayek)", "Disadvantages: market failure – externalities, public goods under-provided", "Inequality of income and wealth", "Evaluation: depends on degree of market failure; most economies are mixed"]]
+    ]],
+    ["EC1.2", "How markets work", "P1", [
+      "1.2.1 Rational decision making: consumers maximise utility, firms maximise profit",
+      "1.2.2 Demand: movements along vs shifts of the demand curve",
+      "1.2.2 Conditions of demand (income, price of substitutes/complements, tastes, advertising, population)",
+      "1.2.2 Diminishing marginal utility and the downward-sloping demand curve",
+      "1.2.3 PED: formula, calculation and interpretation",
+      "1.2.3 Determinants of PED and PED vs total revenue",
+      "1.2.3 YED: normal, inferior and luxury goods",
+      "1.2.3 XED: substitutes and complements",
+      "1.2.3 Significance of elasticities for firms and government",
+      "1.2.4 Supply: movements vs shifts; conditions of supply",
+      "1.2.5 PES: formula, determinants, short run vs long run",
+      "1.2.6 Price determination: equilibrium, excess demand and supply",
+      "1.2.6 Diagrams showing changes in demand and supply",
+      "1.2.6 Interrelationships between markets (joint, composite, competitive demand)",
+      "1.2.7 Price mechanism: rationing, incentive and signalling functions",
+      "1.2.7 Price mechanism in local, national and global markets",
+      "1.2.8 Consumer and producer surplus and how they change",
+      "1.2.9 Indirect taxes (specific vs ad valorem) and incidence",
+      "1.2.9 Subsidies: incidence on consumers, producers, government cost",
+      "1.2.10 Behavioural economics: bounded rationality and bounded self-control",
+      "1.2.10 Biases: rules of thumb, anchoring, availability, social norms",
+      "1.2.10 Altruism, perceptions of fairness"
+    ], [
+      ["Formula for PED?", "% change in quantity demanded ÷ % change in price."],
+      ["If PED = –0.4, what happens to total revenue when price rises?", "Total revenue rises, because demand is price inelastic."],
+      ["Three functions of the price mechanism?", "Rationing, incentive, signalling."],
+      ["What is bounded rationality?", "People make decisions with limited information, time and cognitive ability, so they 'satisfice' rather than optimise."]
+    ], [
+      ["Income rises 10% and quantity demanded of a good falls 5%. The good is:", ["A luxury", "A normal necessity", "An inferior good", "A complement"], 2, "YED = –5/10 = –0.5. A negative YED means it's an inferior good."],
+      ["A specific tax is imposed on a good with perfectly inelastic demand. The incidence falls:", ["Entirely on producers", "Entirely on consumers", "Equally on both", "On the government"], 1, "With perfectly inelastic demand, price rises by the full amount of the tax, so consumers pay it all."]
+    ], [
+      ["Using a supply and demand diagram, explain the incidence of an indirect tax on cigarettes.", 5, ["Supply shifts left/up by the tax amount", "Demand for cigarettes is price inelastic (addictive)", "Most of the incidence falls on the consumer", "Diagram shading consumer vs producer incidence"]],
+      ["Assess the usefulness of price elasticity of demand to a business.", 12, ["Pricing decisions: raise price if inelastic to increase total revenue", "Predicting the effect of taxes on price and sales", "Price discrimination between markets with different PEDs", "Evaluation: PED estimates are based on past data and change over time", "Ceteris paribus rarely holds; competitors' reactions", "Can vary along a linear demand curve"]]
+    ]],
+    ["EC1.3", "Market failure", "P1", [
+      "1.3.1 Definition of market failure",
+      "1.3.1 Types: externalities, under-provision of public goods, information gaps",
+      "1.3.2 Private costs, external costs and social costs",
+      "1.3.2 Negative production externalities diagram and welfare loss",
+      "1.3.2 Positive consumption externalities diagram and welfare gain",
+      "1.3.2 Impact of externalities and government intervention on stakeholders",
+      "1.3.3 Public goods: non-rivalry and non-excludability",
+      "1.3.3 The free rider problem",
+      "1.3.3 Public vs private goods and quasi-public goods",
+      "1.3.4 Symmetric vs asymmetric information",
+      "1.3.4 How information gaps lead to misallocation of resources"
+    ], [
+      ["Social cost = ?", "Private cost + external cost."],
+      ["Two characteristics of a public good?", "Non-rivalry and non-excludability."],
+      ["What is the free rider problem?", "People benefit without paying, so private firms cannot charge, and the good is under-provided or missing."]
+    ], [
+      ["Which is the best example of a pure public good?", ["A motorway", "Street lighting", "Education", "Healthcare"], 1, "Street lighting is non-rival and non-excludable. Motorways can be tolled (excludable) and can get congested (rival)."]
+    ], [
+      ["With the help of a diagram, explain why a negative production externality leads to market failure.", 8, ["MSC above MPC (supply); external cost = vertical gap", "Free market at Qm where MPC = MPB; social optimum at Q* where MSC = MSB", "Over-production: Qm > Q*", "Welfare loss triangle correctly shaded", "Application, e.g. factory pollution"]],
+      ["Evaluate the extent to which information gaps cause market failure in the market for healthcare.", 15, ["Asymmetric info: doctors know more than patients → supplier-induced demand", "Consumers under-consume (unaware of benefits) → merit good", "Insurance: adverse selection and moral hazard", "Evaluation: regulation and professional bodies reduce gaps", "Internet/info provision; other causes such as positive externalities and inequality", "Magnitude differs by treatment"]]
+    ]],
+    ["EC1.4", "Government intervention", "P1", [
+      "1.4.1 Indirect taxation to correct externalities (with diagram)",
+      "1.4.1 Subsidies (with diagram)",
+      "1.4.1 Maximum and minimum prices",
+      "1.4.1 Tradable pollution permits, state provision, information provision and regulation",
+      "1.4.2 Government failure: causes (distortion of price signals, unintended consequences, excessive admin costs, information gaps) and examples"
+    ], [
+      ["What is government failure?", "When intervention leads to a net welfare loss compared with the free market outcome."],
+      ["How do tradable pollution permits work?", "A cap on total pollution; firms are given or buy permits and can trade spare ones, which creates an incentive to cut emissions."]
+    ], [
+      ["A maximum price set below equilibrium will lead to:", ["Excess supply", "Excess demand", "No effect", "A rise in price"], 1, "A binding maximum price below equilibrium creates a shortage (excess demand), which can lead to black markets."]
+    ], [
+      ["Explain one cause of government failure, using an example.", 5, ["Identify a cause, e.g. unintended consequences", "Example: minimum alcohol pricing → cross-border shopping", "Explain the mechanism", "Results in a net welfare loss"]],
+      ["Evaluate the use of a sugar tax to reduce the consumption of sugary drinks.", 15, ["Internalises the externality; MPC shifts up", "Revenue can fund health campaigns", "PED inelastic → small fall in consumption", "Regressive: hits low-income households harder", "Evidence: UK Soft Drinks Industry Levy led to reformulation", "Information gaps about the correct tax level"]]
+    ]],
+    ["EC3.1", "Business growth", "P1", [
+      "3.1.1 Reasons some firms stay small; why firms grow",
+      "3.1.1 Principal–agent problem (separation of ownership and control)",
+      "3.1.1 Public vs private sector; profit vs not-for-profit organisations",
+      "3.1.2 Organic growth: advantages and disadvantages",
+      "3.1.2 Forward and backward vertical integration",
+      "3.1.2 Horizontal and conglomerate integration",
+      "3.1.2 Constraints on business growth",
+      "3.1.3 Demergers: reasons and impact on businesses, workers and consumers",
+      "3.1.1 Advantages and disadvantages of each type of integration"
+    ], [
+      ["What is backward vertical integration?", "A firm merges with or takes over a supplier at an earlier stage of production."],
+      ["Principal–agent problem?", "Managers (agents) may pursue their own goals rather than the shareholders' (principals') goal of profit maximisation."]
+    ], [
+      ["A car manufacturer buying a tyre producer is an example of:", ["Horizontal integration", "Forward vertical integration", "Backward vertical integration", "Conglomerate integration"], 2, "Tyres are an input, so this is a supplier at an earlier stage: backward vertical integration."]
+    ], [
+      ["Explain two reasons why some firms remain small.", 5, ["Small market size / niche market", "Owner's objectives (lifestyle, satisficing)", "Lack of access to finance", "Diseconomies of scale avoided", "Development of each reason"]],
+      ["Assess the likely impact of a horizontal merger on consumers.", 12, ["Economies of scale → lower costs could mean lower prices", "Increased market power → higher prices, less choice", "Supernormal profit may fund R&D (dynamic efficiency)", "Evaluation: depends on contestability and CMA regulation", "Diseconomies of scale; X-inefficiency"]]
+    ]],
+    ["EC3.2", "Business objectives", "P1", [
+      "3.2.1 Profit maximisation (MC = MR), revenue maximisation (MR = 0), sales maximisation (AC = AR) and satisficing",
+      "3.2.1 Diagrams showing each objective and reasons for choosing them"
+    ], [
+      ["Profit maximising output condition?", "MC = MR."],
+      ["Revenue maximisation condition?", "MR = 0."],
+      ["Sales maximisation condition?", "AC = AR (normal profit), selling as much as possible without a loss."]
+    ], [
+      ["A firm that aims to make enough profit to keep shareholders happy is:", ["Profit maximising", "Satisficing", "Revenue maximising", "Sales maximising"], 1, "Satisficing means making a satisfactory, not maximum, profit, often linked to the divorce of ownership and control."]
+    ], [
+      ["With the help of a diagram, examine why a firm might choose to revenue maximise rather than profit maximise.", 8, ["Diagram: MR = 0 output beyond MC = MR output", "Managerial bonuses tied to sales/revenue", "Principal–agent problem", "Gain market share / economies of scale", "Evaluation: shareholders may object; short-run strategy"]]
+    ]],
+    ["EC3.3", "Revenues, costs and profits", "P1", [
+      "3.3.1 Total, average and marginal revenue; relationship to PED",
+      "3.3.2 Fixed, variable, total, average and marginal costs",
+      "3.3.2 Short-run costs and the law of diminishing marginal productivity",
+      "3.3.2 Why MC cuts AC at its minimum",
+      "3.3.3 Long-run average cost curve",
+      "3.3.3 Internal economies of scale (technical, purchasing, managerial, financial, risk-bearing)",
+      "3.3.3 Diseconomies of scale",
+      "3.3.3 External economies of scale",
+      "3.3.3 Minimum efficient scale",
+      "3.3.4 Normal profit, supernormal profit and losses",
+      "3.3.4 Short-run (AVC) and long-run (AC) shutdown points"
+    ], [
+      ["Short-run shutdown condition?", "When price (AR) is below average variable cost."],
+      ["What is normal profit?", "The minimum profit needed to keep a firm in the industry: where TR = TC (AR = AC)."],
+      ["Law of diminishing returns?", "As more units of a variable factor are added to a fixed factor, the marginal product eventually falls."]
+    ], [
+      ["Marginal cost cuts average total cost:", ["At the maximum of AC", "At the minimum of AC", "Where AC = AR", "Only in the long run"], 1, "When MC < AC, AC falls; when MC > AC, AC rises. So MC cuts AC at its minimum."]
+    ], [
+      ["Explain the difference between internal and external economies of scale.", 5, ["Internal: from the firm's own growth, moving down the LRAC", "Example, e.g. purchasing economies", "External: from industry growth, which shifts the LRAC down", "Example, e.g. skilled labour pool or local infrastructure"]]
+    ]],
+    ["EC3.4", "Market structures", "P1", [
+      "3.4.1 Allocative efficiency (P = MC)",
+      "3.4.1 Productive efficiency (minimum AC)",
+      "3.4.1 Dynamic efficiency and X-inefficiency",
+      "3.4.2 Perfect competition: characteristics",
+      "3.4.2 Perfect competition: short-run supernormal profits/losses and long-run equilibrium diagrams",
+      "3.4.2 Perfect competition: efficiency outcomes",
+      "3.4.3 Monopolistic competition: characteristics, SR and LR diagrams, efficiency",
+      "3.4.4 Oligopoly: characteristics and concentration ratios",
+      "3.4.4 Collusive vs non-collusive oligopoly; overt and tacit collusion; cartels",
+      "3.4.4 Simple game theory (two-firm payoff matrix, Nash/prisoners' dilemma)",
+      "3.4.4 Price wars, predatory pricing and limit pricing",
+      "3.4.4 Non-price competition",
+      "3.4.5 Monopoly: characteristics and profit-maximising diagram",
+      "3.4.5 Third-degree price discrimination: conditions, diagram, costs and benefits",
+      "3.4.5 Costs and benefits of monopoly to firms, consumers, employees, suppliers",
+      "3.4.5 Natural monopoly",
+      "3.4.6 Monopsony: characteristics, costs and benefits",
+      "3.4.7 Contestability: characteristics and sunk costs",
+      "3.4.7 Barriers to entry and exit; legal, natural, strategic",
+      "3.4.4 Calculating n-firm concentration ratios",
+      "3.4.4 Interdependence of firms in oligopoly"
+    ], [
+      ["Condition for allocative efficiency?", "Price = marginal cost (P = MC)."],
+      ["Three conditions for third-degree price discrimination?", "Market power (price maker); separate markets with different PEDs; ability to prevent resale (market seepage)."],
+      ["What is a sunk cost?", "A cost that cannot be recovered when a firm leaves the market, e.g. advertising. High sunk costs reduce contestability."],
+      ["Three-firm concentration ratio of 70% means?", "The three largest firms hold 70% of market share."]
+    ], [
+      ["In the long run in monopolistic competition, firms:", ["Make supernormal profit", "Are productively efficient", "Make normal profit with excess capacity", "Are allocatively efficient"], 2, "Free entry erodes supernormal profit. The AR is tangent to AC above minimum AC, so there's excess capacity."],
+      ["In a prisoners' dilemma, the Nash equilibrium is:", ["The joint profit-maximising outcome", "Where neither firm can do better by changing strategy alone", "Always collusion", "Where both firms make losses"], 1, "A Nash equilibrium is where each firm's strategy is the best response to the other's, often both cheating rather than colluding."]
+    ], [
+      ["With the help of a diagram, explain how a monopolist could benefit from third-degree price discrimination.", 8, ["Conditions met", "Two-market diagram: higher price in the inelastic market, lower in the elastic", "MC = MR in each sub-market", "Consumer surplus converted into producer surplus", "Higher total profit; example such as train fares"]],
+      ["Evaluate the view that oligopolies are always against the interests of consumers.", 25, ["Collusion → higher prices, allocative inefficiency", "Non-price competition raises costs; game theory", "Kinked demand → price rigidity", "Counter: price wars benefit consumers; supernormal profit funds R&D (dynamic efficiency)", "Economies of scale lower costs", "Evaluation: depends on contestability, regulation (CMA) and degree of collusion", "Examples: UK supermarkets, airlines, energy"]]
+    ]],
+    ["EC3.5", "Labour market", "P1", [
+      "3.5.1 Demand for labour as a derived demand",
+      "3.5.1 Marginal productivity theory (MRP)",
+      "3.5.1 Factors affecting demand and elasticity of demand for labour",
+      "3.5.2 Supply of labour: factors affecting it, monetary and non-monetary",
+      "3.5.2 Factors affecting the elasticity of supply of labour",
+      "3.5.3 Wage determination in competitive markets",
+      "3.5.3 Wage determination in non-competitive markets: monopsony employers and trade unions",
+      "3.5.3 Government intervention: national minimum wage, maximum wages, public sector pay; labour market flexibility and immobility"
+    ], [
+      ["Why is labour a 'derived demand'?", "It is demanded for what it produces, not for its own sake."],
+      ["MRP = ?", "Marginal physical product × marginal revenue."],
+      ["Two types of labour immobility?", "Geographical and occupational."]
+    ], [
+      ["A minimum wage set above equilibrium in a competitive labour market will:", ["Increase employment", "Cause unemployment", "Have no effect", "Reduce the wage"], 1, "Excess supply of labour appears at the higher wage. In a monopsony, though, it can raise both wages and employment."]
+    ], [
+      ["With the help of a diagram, explain how a monopsony employer affects wages and employment.", 8, ["MCL above ACL (supply)", "Hires where MRP = MCL", "Pays wage on the ACL below MRP", "Lower wage and employment than a competitive market", "Example, e.g. NHS nurses or supermarket suppliers"]],
+      ["Evaluate the likely effects of a large increase in the National Minimum Wage.", 15, ["Higher income for low paid; reduces poverty", "Higher costs → unemployment for the unskilled", "Monopsony: can increase employment", "Higher productivity / efficiency wage", "Evaluation: size of rise, elasticity of demand for labour, state of the economy, regional variation"]]
+    ]],
+    ["EC3.6", "Government intervention", "P1", [
+      "3.6.1 Competition policy: controlling mergers (CMA)",
+      "3.6.1 Controlling monopoly power: price regulation (RPI – X, RPI + K), profit regulation, quality standards, performance targets",
+      "3.6.1 Promoting competition and contestability: enhanced competition, deregulation, competitive tendering, privatisation",
+      "3.6.1 Protecting suppliers and employees: restrictions on monopsony power, nationalisation",
+      "3.6.2 Impact of intervention on prices, profit, efficiency, quality and choice",
+      "3.6.2 Limits to intervention: regulatory capture and asymmetric information"
+    ], [
+      ["What does RPI – X price capping mean?", "Prices can rise by at most inflation minus an efficiency factor X, which pushes firms to cut costs."],
+      ["What is regulatory capture?", "When the regulator acts in the interests of the firms it regulates rather than consumers."]
+    ], [
+      ["Which body investigates UK mergers?", ["Bank of England", "Competition and Markets Authority", "Ofgem", "HM Treasury"], 1, "The CMA investigates mergers and can block them if they substantially lessen competition."]
+    ], [
+      ["Assess the effectiveness of price regulation in controlling monopoly power.", 12, ["RPI – X caps prices and gives an incentive for efficiency", "Protects consumers from exploitation", "Asymmetric information: hard to set X", "Regulatory capture", "Firms may cut quality to save costs", "Evaluation: compare with alternatives such as breaking up firms"]]
+    ]],
+    ["EC2.1", "Measures of economic performance", "P2", [
+      "2.1.1 Economic growth: real vs nominal GDP",
+      "2.1.1 Total GDP vs GDP per capita; GDP vs GNI vs GNP",
+      "2.1.1 Value vs volume; using index numbers",
+      "2.1.1 Comparing GDP between countries using PPP",
+      "2.1.1 Limitations of GDP for living-standards comparisons",
+      "2.1.1 National happiness and wellbeing (subjective happiness)",
+      "2.1.2 Inflation, deflation and disinflation",
+      "2.1.2 Measuring inflation: CPI and RPI and their limitations",
+      "2.1.2 Causes of inflation: demand-pull and cost-push; growth of the money supply",
+      "2.1.2 Effects of inflation on consumers, firms, government and workers",
+      "2.1.3 Employment, unemployment, underemployment and inactivity",
+      "2.1.3 Measuring unemployment: claimant count vs ILO Labour Force Survey",
+      "2.1.3 Types of unemployment: cyclical, frictional, structural, seasonal",
+      "2.1.3 Causes and effects of unemployment; migration and employment",
+      "2.1.4 Balance of payments: components of the current account",
+      "2.1.4 Imbalances and links with other macro objectives"
+    ], [
+      ["Difference between real and nominal GDP?", "Real GDP is adjusted for inflation; nominal GDP is at current prices."],
+      ["Claimant count vs ILO measure?", "The claimant count is people claiming unemployment benefits; the ILO measure is a survey of people without a job, actively seeking work and able to start within 2 weeks."],
+      ["Four parts of the current account?", "Trade in goods, trade in services, primary income, secondary income."]
+    ], [
+      ["Which would cause cost-push inflation?", ["A cut in interest rates", "A rise in oil prices", "A rise in consumer confidence", "An increase in government spending"], 1, "Higher oil prices raise production costs, shifting SRAS left. The others increase AD (demand-pull)."]
+    ], [
+      ["Explain two limitations of using GDP to compare living standards between countries.", 5, ["Inequality: GDP per capita hides distribution", "Hidden economy / non-market activity", "Exchange rate distortions → use PPP", "Quality of life, environment, leisure", "Development of each"]],
+      ["Discuss the likely impact of a high rate of inflation on the UK economy.", 10, ["Erodes real incomes and savings", "Menu and shoe-leather costs; uncertainty → lower investment", "Loss of international competitiveness", "Fiscal drag; benefits debtors", "Evaluation: depends on whether anticipated, cause, wage growth"]]
+    ]],
+    ["EC2.2", "Aggregate demand (AD)", "P2", [
+      "2.2.1 Components of AD: C + I + G + (X – M)",
+      "2.2.1 Shape of the AD curve; movements vs shifts",
+      "2.2.2 Consumption: influences (interest rates, confidence, wealth effects, income)",
+      "2.2.2 Marginal propensity to consume and save; disposable income",
+      "2.2.3 Investment: gross vs net investment",
+      "2.2.3 Influences on investment: interest rates, business confidence, the accelerator, regulation",
+      "2.2.4 Government expenditure: influences (trade cycle, fiscal policy)",
+      "2.2.5 Net trade: real income, exchange rates, state of the world economy, protectionism, non-price factors",
+      "2.2.1 Relative importance of each AD component in the UK",
+      "2.2.2 Savings ratio and its role",
+      "2.2.3 Animal spirits and business confidence"
+    ], [
+      ["AD formula?", "AD = C + I + G + (X – M)."],
+      ["Largest component of UK AD?", "Consumption (roughly 60%)."],
+      ["What is the accelerator?", "The idea that the level of investment depends on the rate of change of national income/output."]
+    ], [
+      ["Which would shift AD to the right?", ["An appreciation of sterling", "A rise in interest rates", "A rise in consumer confidence", "An increase in income tax"], 2, "Higher confidence raises consumption. The others reduce AD."]
+    ], [
+      ["Explain two factors that may influence the level of investment in an economy.", 5, ["Interest rates: cost of borrowing / opportunity cost", "Business confidence / expectations", "Accelerator: rate of change of GDP", "Government incentives and regulation", "Development and application"]]
+    ]],
+    ["EC2.3", "Aggregate supply (AS)", "P2", [
+      "2.3.1 Characteristics of AS; movements vs shifts",
+      "2.3.2 SRAS: factors shifting it (costs of raw materials, energy, exchange rates, tax)",
+      "2.3.3 LRAS: Keynesian vs classical views and diagrams",
+      "2.3.3 Factors influencing LRAS: technology, productivity, education and skills, government regulation, demographic change and migration, competition policy",
+      "2.3.1 Relationship between SRAS and LRAS",
+      "2.3.3 Spare capacity on the Keynesian AS curve"
+    ], [
+      ["Shape of classical LRAS?", "Vertical at full-employment output (Yfe)."],
+      ["Shape of Keynesian LRAS?", "Horizontal at low output (spare capacity), upward sloping, then vertical at full capacity."]
+    ], [
+      ["Which would shift LRAS to the right?", ["A rise in the minimum wage", "Improved education and training", "Higher import prices", "A fall in consumer spending"], 1, "Better skills raise productive potential, so LRAS shifts right."]
+    ], [
+      ["With the help of an AD/AS diagram, explain the difference between the Keynesian and classical views of long-run aggregate supply.", 8, ["Classical: vertical LRAS; the economy self-corrects at Yfe", "Keynesian: can be at equilibrium below full employment", "Diagrams for both", "Implications for policy: Keynesians favour demand-side intervention"]]
+    ]],
+    ["EC2.4", "National income", "P2", [
+      "2.4.1 National income; income vs wealth",
+      "2.4.2 Injections (I, G, X) and withdrawals (S, T, M)",
+      "2.4.2 The circular flow of income",
+      "2.4.3 Equilibrium levels of real national output; demand and supply-side shocks",
+      "2.4.3 Distinction between movements along and shifts of AD and AS",
+      "2.4.4 The multiplier: concept and process",
+      "2.4.4 Multiplier formula 1/MPW and 1/(1 – MPC); calculations",
+      "2.4.4 Significance of the multiplier for shifts in AD",
+      "2.4.4 Marginal propensities: MPC, MPS, MPT, MPM",
+      "2.4.1 Wealth effects on consumption",
+      "2.4.3 Evaluating equilibrium changes using AD/AS diagrams"
+    ], [
+      ["Multiplier formula?", "1 ÷ (1 – MPC), or 1 ÷ MPW, where MPW = MPS + MPT + MPM."],
+      ["Three injections?", "Investment, government spending, exports."],
+      ["Three withdrawals (leakages)?", "Savings, taxation, imports."]
+    ], [
+      ["If MPS = 0.1, MPT = 0.2 and MPM = 0.2, the multiplier is:", ["2", "5", "0.5", "10"], 0, "MPW = 0.5, so the multiplier = 1 ÷ 0.5 = 2."]
+    ], [
+      ["The government increases spending by £10bn. The MPC is 0.6. Calculate the final change in national income, and explain the multiplier process.", 5, ["Multiplier = 1/(1 – 0.6) = 2.5", "Change in GDP = £25bn", "Initial injection becomes others' income", "Successive rounds of spending, reduced by leakages"]]
+    ]],
+    ["EC2.5", "Economic growth", "P2", [
+      "2.5.1 Actual vs potential growth",
+      "2.5.1 Causes of growth: export-led growth, factors of production",
+      "2.5.2 Output gaps: positive and negative; difficulty of measuring",
+      "2.5.3 The trade (business) cycle: boom, recession, recovery, slowdown",
+      "2.5.3 Characteristics of each phase",
+      "2.5.4 Benefits of growth for consumers, firms, government, living standards",
+      "2.5.4 Costs of growth: environment, inequality, inflation",
+      "2.5.4 Sustainability and growth",
+      "2.5.1 International trade as a source of growth",
+      "2.5.3 Definition of a recession (two consecutive quarters of negative growth)"
+    ], [
+      ["Definition of a recession?", "Two consecutive quarters of negative real GDP growth."],
+      ["What is a negative output gap?", "When actual output is below potential output, so there's spare capacity and cyclical unemployment."]
+    ], [
+      ["A positive output gap is most likely associated with:", ["Rising unemployment", "Inflationary pressure", "Falling AD", "Deflation"], 1, "Actual output above potential means resources are over-used, which pushes up costs and prices."]
+    ], [
+      ["Evaluate the view that economic growth always improves living standards.", 15, ["Higher incomes, employment, tax revenue for public services", "Inequality: gains may go to the rich", "Environmental costs and externalities", "Work-life balance; happiness doesn't rise proportionally (Easterlin)", "Evaluation: depends on the type and sustainability of growth"]]
+    ]],
+    ["EC2.6", "Macroeconomic objectives and policies", "P2", [
+      "2.6.1 Possible objectives: growth, low unemployment, low and stable inflation, balance of payments equilibrium, balanced budget, protection of the environment, greater income equality",
+      "2.6.2 Monetary policy: interest rates, quantitative easing; role of the MPC",
+      "2.6.2 Transmission mechanism of interest rates",
+      "2.6.2 Fiscal policy: taxation and government expenditure; direct vs indirect taxes",
+      "2.6.2 Use of demand-side policies and their strengths and weaknesses",
+      "2.6.2 Problems facing policy makers: time lags, inaccurate information, unforeseen shocks",
+      "2.6.3 Supply-side policies: market-based vs interventionist",
+      "2.6.3 Strengths and weaknesses of supply-side policies",
+      "2.6.4 Conflicts and trade-offs: Phillips curve (short and long run)",
+      "2.6.4 Historical examples: Great Depression and 2008 financial crisis",
+      "2.6.4 Potential conflicts between objectives (e.g. growth vs inflation, growth vs environment)"
+    ], [
+      ["UK inflation target?", "2% CPI, set by the government and pursued by the Bank of England's MPC."],
+      ["What is quantitative easing?", "The central bank creates money to buy assets (mainly government bonds), which lowers long-term interest rates and increases the money supply."],
+      ["What does the short-run Phillips curve show?", "An inverse relationship between unemployment and inflation."]
+    ], [
+      ["Which is an interventionist supply-side policy?", ["Privatisation", "Cutting income tax", "Government spending on education and training", "Deregulation"], 2, "Spending on education and training is direct state intervention. The others are market-based."]
+    ], [
+      ["Evaluate the effectiveness of monetary policy in increasing economic growth.", 15, ["Lower rates → cheaper borrowing → C and I rise; exchange rate depreciates → net exports", "QE at the zero lower bound", "Time lags (18–24 months)", "Liquidity trap; confidence matters more than rates", "Evaluation: compare with fiscal policy; depends on the size of the output gap"]],
+      ["Discuss the possible conflicts between macroeconomic objectives.", 25, ["Growth vs inflation (demand-pull)", "Unemployment vs inflation: Phillips curve trade-off", "Growth vs current account (imports rise)", "Growth vs environment", "Evaluation: supply-side policies can reduce conflicts; long-run Phillips curve vertical"]]
+    ]],
+    ["EC4.1", "International economics", "P2", [
+      "4.1.1 Globalisation: characteristics, causes and consequences",
+      "4.1.2 Specialisation and trade: absolute and comparative advantage",
+      "4.1.2 Assumptions and limitations of comparative advantage",
+      "4.1.3 Pattern of trade: factors influencing it (comparative advantage, emerging economies, trading blocs, exchange rates)",
+      "4.1.4 Terms of trade: calculation and factors influencing it",
+      "4.1.5 Trading blocs: FTA, customs union, common market, monetary union; costs and benefits",
+      "4.1.5 Role of the WTO in trade liberalisation; trade creation vs trade diversion",
+      "4.1.6 Restrictions on free trade: tariffs, quotas, subsidies, non-tariff barriers – reasons and impact",
+      "4.1.7 Balance of payments: current, capital and financial accounts",
+      "4.1.7 Causes of deficits and surpluses; measures to reduce imbalances",
+      "4.1.7 Significance of global trade imbalances",
+      "4.1.8 Exchange rate systems: floating, fixed, managed",
+      "4.1.8 Revaluation vs appreciation, devaluation vs depreciation",
+      "4.1.8 Factors affecting floating exchange rates; government intervention",
+      "4.1.8 Competitive devaluation; Marshall-Lerner condition and J-curve",
+      "4.1.9 International competitiveness: measures (relative unit labour costs, relative export prices)",
+      "4.1.9 Factors influencing competitiveness; significance of competitiveness"
+    ], [
+      ["Terms of trade formula?", "(Index of average export prices ÷ index of average import prices) × 100."],
+      ["Marshall-Lerner condition?", "A depreciation improves the current account only if PEDx + PEDm > 1."],
+      ["Comparative advantage?", "A country can produce a good at a lower opportunity cost than another country."]
+    ], [
+      ["The J-curve suggests that after a depreciation, the current account initially:", ["Improves immediately", "Worsens before improving", "Is unaffected", "Moves into surplus permanently"], 1, "In the short run demand is price inelastic, so the import bill rises before volumes adjust."]
+    ], [
+      ["With the help of a diagram, explain the impact of a tariff on imported steel.", 8, ["World price + tariff → domestic price rises", "Domestic supply up, demand down, imports fall", "Government revenue area", "Deadweight welfare loss triangles", "Consumer surplus falls"]],
+      ["Evaluate the benefits of globalisation for developing countries.", 25, ["FDI, jobs, technology transfer, export-led growth", "Access to larger markets, comparative advantage", "Exploitation, poor working conditions, environmental damage", "Primary product dependency; volatile prices", "Evaluation: depends on institutions, governance, type of FDI; examples such as China and Bangladesh vs sub-Saharan Africa"]]
+    ]],
+    ["EC4.2", "Poverty and inequality", "P2", [
+      "4.2.1 Absolute vs relative poverty; measures of each",
+      "4.2.1 Causes of changes in absolute and relative poverty",
+      "4.2.2 Inequality of income vs wealth",
+      "4.2.2 Measurements: Lorenz curve and Gini coefficient",
+      "4.2.2 Causes of inequality within and between countries",
+      "4.2.2 Impact of economic change and development on inequality (Kuznets curve)",
+      "4.2.2 Significance of capitalism for inequality"
+    ], [
+      ["What does a Gini coefficient of 0 mean?", "Perfect equality."],
+      ["Relative poverty (UK)?", "Household income below 60% of the median."]
+    ], [
+      ["The Lorenz curve moving further from the line of equality shows:", ["Reduced inequality", "Increased inequality", "Lower GDP", "Higher absolute poverty"], 1, "A bigger area between the curve and the 45° line means a higher Gini coefficient, so greater inequality."]
+    ], [
+      ["Evaluate policies that a government could use to reduce relative poverty.", 15, ["Progressive taxation and benefits (redistribution)", "National minimum wage", "Education and training to boost long-run earnings", "Disincentive effects; poverty trap", "Evaluation: time lags, cost, effectiveness"]]
+    ]],
+    ["EC4.3", "Emerging and developing economies", "P2", [
+      "4.3.1 Measures of development: HDI and its limitations",
+      "4.3.1 Other indicators of development",
+      "4.3.2 Factors influencing growth and development: economic (primary product dependency, savings gap/Harrod-Domar, foreign currency gap, capital flight, debt, access to credit, infrastructure, education/skills)",
+      "4.3.2 Non-economic factors: corruption, poor governance, war, geography, disease",
+      "4.3.3 Market-orientated strategies: trade liberalisation, FDI, removal of subsidies, floating exchange rates, microfinance, privatisation",
+      "4.3.3 Interventionist strategies: infrastructure, human capital, protectionism, managed exchange rates, buffer stocks",
+      "4.3.3 Other strategies: industrialisation (Lewis model), tourism, primary industries, fair trade, aid, debt relief",
+      "4.3.3 Role of the IMF, World Bank and NGOs",
+      "4.3.2 Harrod-Domar model"
+    ], [
+      ["Three components of the HDI?", "Life expectancy at birth; education (mean and expected years of schooling); GNI per capita (PPP)."],
+      ["Harrod-Domar model in one line?", "Growth depends on the savings ratio and the capital-output ratio: more savings → more investment → growth."]
+    ], [
+      ["The Lewis model suggests development occurs through:", ["Moving labour from agriculture to industry", "Increasing tariffs", "Fixing exchange rates", "Cutting aid"], 0, "Surplus agricultural labour moves to higher-productivity industry, and profits are reinvested."]
+    ], [
+      ["Evaluate the use of foreign aid to promote development.", 15, ["Fills savings/foreign currency gaps; funds infrastructure, health", "Humanitarian aid in emergencies", "Corruption; dependency; tied aid", "Evaluation: type of aid, governance, NGOs vs government; microfinance or trade as alternatives"]]
+    ]],
+    ["EC4.4", "The financial sector", "P2", [
+      "4.4.1 Role of financial markets: facilitating saving, lending, exchange of goods and services, forward markets, share markets",
+      "4.4.2 Market failure in the financial sector: asymmetric information, externalities, moral hazard, speculation and market bubbles, market rigging",
+      "4.4.3 Role of central banks: implementation of monetary policy, lender of last resort",
+      "4.4.3 Banking regulation: PRA, FPC, FCA",
+      "4.4.1 Commercial vs investment banks; money and capital markets",
+      "4.4.1 Bond prices and yields (inverse relationship)"
+    ], [
+      ["Relationship between bond prices and yields?", "Inverse: when bond prices rise, yields fall."],
+      ["Lender of last resort?", "The central bank lends to banks facing liquidity problems to prevent collapse and contagion."],
+      ["What is moral hazard in banking?", "Banks take excessive risks because they expect to be bailed out ('too big to fail')."]
+    ], [
+      ["A bond with a coupon of £5 and a market price of £125 has a yield of:", ["5%", "4%", "6.25%", "2.5%"], 1, "Yield = coupon ÷ price × 100 = 5/125 × 100 = 4%."]
+    ], [
+      ["Evaluate the case for greater regulation of the banking sector.", 15, ["Reduces risk of crisis; protects depositors", "Corrects moral hazard and asymmetric information", "Capital requirements (Basel III), ring-fencing", "Could reduce lending and growth; regulatory capture", "Evaluation: 2008 crisis evidence; global coordination needed"]]
+    ]],
+    ["EC4.5", "Role of the state in the macroeconomy", "P2", [
+      "4.5.1 Public expenditure: capital, current and transfer payments",
+      "4.5.1 Reasons for changes in public expenditure; significance of different levels as % of GDP",
+      "4.5.2 Taxation: progressive, proportional and regressive taxes",
+      "4.5.2 Economic effects of changes in tax rates (incentives, revenue, distribution, prices, trade, FDI); the Laffer curve",
+      "4.5.3 Public sector finances: automatic stabilisers vs discretionary fiscal policy",
+      "4.5.3 Fiscal deficit vs national debt; structural vs cyclical deficits",
+      "4.5.3 Factors influencing size of deficits and debt; significance of their size",
+      "4.5.4 Macroeconomic policies in a global context: reducing deficits, poverty and inequality, changing interest rates and money supply, influencing exchange rates, controlling TNCs",
+      "4.5.4 Problems facing policy makers: inaccurate information, risks and uncertainties, inability to control external shocks"
+    ], [
+      ["Deficit vs debt?", "The deficit is the annual shortfall of spending over revenue; the debt is the accumulated total of past borrowing."],
+      ["What is a structural deficit?", "A deficit that remains even when the economy is at full capacity, i.e. not caused by the trade cycle."],
+      ["Laffer curve?", "Beyond a certain tax rate, raising taxes reduces revenue because of disincentives and avoidance."]
+    ], [
+      ["Which is an automatic stabiliser?", ["Building a new hospital", "Jobseeker's allowance payments", "A cut in interest rates", "A one-off tax cut"], 1, "Benefit payments rise automatically in a recession without any new policy decision."]
+    ], [
+      ["Evaluate the economic effects of a large and rising national debt.", 25, ["Higher debt interest crowds out other spending", "Crowding out of private investment; higher bond yields", "Intergenerational burden; credit rating risks", "Counter: borrowing for investment can raise LRAS; low interest rates make it manageable", "Evaluation: debt-to-GDP ratio, who holds the debt, currency, growth vs interest rate (r vs g)"]]
+    ]]
+  ]
+};
+
+// Edexcel A Level Mathematics (9MA0)
+const MATHS = {
+  id: "maths", name: "Maths", board: "Edexcel A Level · 9MA0", color: "#4fd1c5",
+  papers: [
+    { id: "PURE", name: "Papers 1 & 2 – Pure Mathematics", short: "Pure (P1 & P2)", link: "https://www.physicsandmathstutor.com/maths-revision/a-level-edexcel/papers" },
+    { id: "STATS", name: "Paper 3 Section A – Statistics (9MA0/31)", short: "Statistics", link: "https://www.savemyexams.com/a-level/maths/edexcel/past-papers/" },
+    { id: "MECH", name: "Paper 3 Section B – Mechanics (9MA0/32)", short: "Mechanics", link: "https://www.savemyexams.com/a-level/maths/edexcel/past-papers/" }
+  ],
+  extraLinks: [
+    { label: "PMT Edexcel Maths papers + video solutions", url: "https://www.physicsandmathstutor.com/maths-revision/a-level-edexcel/papers" },
+    { label: "Save My Exams Paper 1 list", url: "https://www.savemyexams.com/a-level/maths/edexcel/past-papers/paper-1/" },
+    { label: "ExamSolutions pure papers", url: "https://www.examsolutions.net/a-level-maths/edexcel/pure-maths-past-papers/" }
+  ],
+  topics: [
+    // PURE YEAR 1
+    ["PY1.1", "Algebraic expressions (Y1)", "PURE", ["Index laws incl. fractional and negative indices", "Expanding brackets and factorising", "Surds: simplifying and rationalising denominators"],
+      [["Rationalise 1/√3", "√3/3"], ["Simplify 8^(2/3)", "4"]],
+      [["(√5 + 1)(√5 – 1) =", ["4", "6", "5", "√5"], 0, "Difference of two squares: 5 – 1 = 4."]],
+      [["Express 6/(3 – √3) in the form a + b√3.", 3, ["Multiply top and bottom by (3 + √3)", "Denominator 9 – 3 = 6", "Answer: 3 + √3"]]]],
+    ["PY1.2", "Quadratics (Y1)", "PURE", ["Solving by factorising, formula and completing the square", "Completing the square to find turning points", "Discriminant b² – 4ac and number of roots", "Modelling with quadratics", "Quadratics in disguise (e.g. x⁴, x^(1/2))"],
+      [["Discriminant condition for two distinct real roots?", "b² – 4ac > 0"], ["Turning point of y = (x – 3)² + 5?", "(3, 5), a minimum"]],
+      [["kx² + 4x + 1 = 0 has equal roots when k =", ["1", "2", "4", "16"], 2, "b² – 4ac = 16 – 4k = 0 gives k = 4."]],
+      [["(a) Write x² – 6x + 11 in the form (x + p)² + q. (b) Hence state the minimum value and sketch the curve.", 4, ["(x – 3)² + 2", "Minimum value 2 at x = 3", "U-shaped sketch, y-intercept (0, 11), no x-intercepts"]]]],
+    ["PY1.3", "Equations and inequalities (Y1)", "PURE", ["Simultaneous equations: linear and quadratic", "Linear and quadratic inequalities (set notation)", "Regions on graphs"],
+      [["Solve x² – 5x + 6 < 0", "2 < x < 3"]],
+      [["The solution set of x² > 9 is:", ["–3 < x < 3", "x < –3 or x > 3", "x > 3", "x > ±3"], 1, "The quadratic is positive outside the roots."]],
+      [["Solve the simultaneous equations y = x + 1 and x² + y² = 25.", 5, ["Substitute: x² + (x + 1)² = 25", "2x² + 2x – 24 = 0 → x² + x – 12 = 0", "x = 3 or x = –4", "y = 4 or y = –3"]]]],
+    ["PY1.4", "Graphs and transformations (Y1)", "PURE", ["Sketching cubics, quartics and reciprocal graphs", "Points of intersection", "Translations f(x + a), f(x) + a", "Stretches af(x), f(ax) and reflections"],
+      [["Effect of y = f(x + 2)?", "Translation by vector (–2, 0)."], ["Effect of y = f(2x)?", "Horizontal stretch, scale factor ½."]],
+      [["y = –f(x) is a reflection in the:", ["y-axis", "x-axis", "line y = x", "origin"], 1, "All y-values change sign."]],
+      [["Sketch y = x(x – 2)(x + 3), labelling where the curve meets the axes.", 3, ["Positive cubic shape", "Crosses x-axis at –3, 0, 2", "Passes through origin"]]]],
+    ["PY1.5", "Straight line graphs (Y1)", "PURE", ["y – y₁ = m(x – x₁) and ax + by + c = 0", "Parallel and perpendicular gradients", "Length and midpoint of a line segment", "Modelling with straight lines"],
+      [["Gradient of a line perpendicular to one with gradient 2/3?", "–3/2"]],
+      [["The line through (1, 2) and (3, 8) has gradient:", ["2", "3", "6", "1/3"], 1, "(8 – 2)/(3 – 1) = 3."]],
+      [["Find the equation of the perpendicular bisector of A(2, 1) and B(6, 5), in the form ax + by + c = 0.", 4, ["Midpoint (4, 3)", "Gradient AB = 1, so perpendicular = –1", "y – 3 = –(x – 4)", "x + y – 7 = 0"]]]],
+    ["PY1.6", "Circles (Y1)", "PURE", ["Equation (x – a)² + (y – b)² = r²", "Completing the square to find centre and radius", "Intersections of lines and circles", "Tangents and chords; circle properties", "Circles and triangles (circumcircle)"],
+      [["Centre and radius of x² + y² – 4x + 6y – 12 = 0?", "Centre (2, –3), radius 5."]],
+      [["A tangent to a circle is ___ to the radius at the point of contact.", ["parallel", "perpendicular", "equal", "bisecting"], 1, "A tangent is perpendicular to the radius."]],
+      [["The circle C has equation (x – 3)² + (y + 1)² = 20. Find the equation of the tangent to C at (5, 3).", 4, ["Radius gradient = (3 + 1)/(5 – 3) = 2", "Tangent gradient = –1/2", "y – 3 = –½(x – 5)", "x + 2y – 11 = 0"]]]],
+    ["PY1.7", "Algebraic methods (Y1)", "PURE", ["Algebraic fractions", "Algebraic division", "Factor theorem", "Methods of proof: deduction, exhaustion, counter-example"],
+      [["Factor theorem?", "If f(a) = 0, then (x – a) is a factor of f(x)."]],
+      [["If (x – 2) is a factor of x³ + kx – 4, then k =", ["–2", "0", "2", "–4"], 0, "8 + 2k – 4 = 0 gives k = –2."]],
+      [["Prove that the sum of any three consecutive integers is a multiple of 3.", 3, ["Let integers be n, n + 1, n + 2", "Sum = 3n + 3 = 3(n + 1)", "Conclusion: divisible by 3"]]]],
+    ["PY1.8", "Binomial expansion (Y1)", "PURE", ["Pascal's triangle", "Factorial notation and nCr", "Expansion of (a + bx)ⁿ for positive integer n", "Solving problems and approximations"],
+      [["Formula for nCr?", "n! / (r!(n – r)!)"]],
+      [["The coefficient of x² in (1 + 2x)⁵ is:", ["10", "20", "40", "80"], 2, "5C2 × 2² = 10 × 4 = 40."]],
+      [["Find the first 4 terms of (2 – x)⁶ in ascending powers of x.", 4, ["64", "–192x", "+240x²", "–160x³"]]]],
+    ["PY1.9", "Trigonometric ratios (Y1)", "PURE", ["Cosine rule and sine rule (incl. ambiguous case)", "Area = ½ab sin C", "Graphs of sin, cos and tan", "Transforming trig graphs"],
+      [["Area of a triangle formula?", "½ab sin C"]],
+      [["The period of y = sin 2x is:", ["90°", "180°", "360°", "720°"], 1, "A horizontal stretch by ½ halves the period of 360°."]],
+      [["In triangle ABC, AB = 7 cm, BC = 5 cm and angle ABC = 60°. Find AC.", 3, ["Cosine rule: AC² = 49 + 25 – 2(7)(5)cos 60", "= 74 – 35 = 39", "AC = 6.24 cm (3 s.f.)"]]]],
+    ["PY1.10", "Trigonometric identities and equations (Y1)", "PURE", ["Unit circle and exact values", "tan θ = sin θ / cos θ and sin²θ + cos²θ = 1", "Solving trig equations in a given interval", "Equations of the form sin(nθ), quadratic trig equations"],
+      [["Exact value of sin 60°?", "√3/2"]],
+      [["Solutions of sin θ = 0.5 for 0 ≤ θ < 360° are:", ["30° only", "30° and 150°", "30° and 330°", "60° and 120°"], 1, "Sine is positive in quadrants 1 and 2."]],
+      [["Solve 2cos²x + 3sin x = 3 for 0 ≤ x < 360°.", 5, ["Use cos²x = 1 – sin²x", "2sin²x – 3sin x + 1 = 0", "(2sin x – 1)(sin x – 1) = 0", "x = 30°, 150°, 90°"]]]],
+    ["PY1.11", "Vectors (Y1)", "PURE", ["Magnitude and direction", "Position vectors", "Geometric problems with vectors", "Modelling with vectors"],
+      [["Magnitude of 3i + 4j?", "5"]],
+      [["A unit vector in the direction of 6i – 8j is:", ["0.6i – 0.8j", "6i – 8j", "0.3i – 0.4j", "i – j"], 0, "Magnitude 10, so divide by 10."]],
+      [["Find the angle the vector 2i – 5j makes with the positive x-axis.", 2, ["tan θ = 5/2", "θ = 68.2° below the x-axis (i.e. –68.2°)"]]]],
+    ["PY1.12", "Differentiation (Y1)", "PURE", ["Differentiation from first principles", "Differentiating xⁿ", "Gradients, tangents and normals", "Increasing and decreasing functions", "Second derivatives", "Stationary points and their nature", "Sketching gradient functions", "Modelling with differentiation (optimisation)"],
+      [["d/dx of 4x³?", "12x²"], ["How do you test a stationary point's nature?", "Second derivative: > 0 is a minimum, < 0 is a maximum."]],
+      [["The gradient of y = x² – 3x at x = 2 is:", ["1", "–1", "4", "2"], 0, "dy/dx = 2x – 3 = 1."]],
+      [["Prove from first principles that the derivative of x² is 2x.", 4, ["f(x + h) – f(x) = 2xh + h²", "Divide by h: 2x + h", "Limit as h → 0", "Gives 2x"]],
+       ["An open box with a square base of side x cm has volume 500 cm³. Show that the surface area is A = x² + 2000/x, and find the minimum value of A.", 6, ["Height = 500/x²", "A = x² + 4x(500/x²)", "dA/dx = 2x – 2000/x² = 0", "x = 10", "A = 300 cm²", "Verify minimum using the second derivative"]]]],
+    ["PY1.13", "Integration (Y1)", "PURE", ["Integrating xⁿ and the constant of integration", "Finding functions from gradient + point", "Definite integrals", "Areas under curves", "Areas between curves and lines"],
+      [["∫x³ dx?", "x⁴/4 + c"]],
+      [["∫₀² 3x² dx =", ["6", "8", "12", "4"], 1, "[x³] from 0 to 2 = 8."]],
+      [["Find the area enclosed between y = x(4 – x) and the x-axis.", 4, ["Roots at 0 and 4", "∫(4x – x²) dx = 2x² – x³/3", "Evaluate 0 to 4: 32 – 64/3", "= 32/3"]]]],
+    ["PY1.14", "Exponentials and logarithms (Y1)", "PURE", ["Exponential functions and y = eˣ", "Exponential modelling", "Laws of logarithms", "Solving equations using logs", "Natural logarithm", "Logarithms and non-linear data (log graphs)"],
+      [["log a + log b = ?", "log(ab)"], ["Derivative of e^(kx)?", "ke^(kx)"]],
+      [["Solve 2ˣ = 10 (to 3 s.f.)", ["3.32", "5", "2.30", "0.301"], 0, "x = log 10 / log 2 = 3.32."]],
+      [["The value of a car is modelled by V = 20000e^(–0.15t). Find when the car will first be worth less than £8000.", 4, ["e^(–0.15t) < 0.4", "–0.15t < ln 0.4", "t > 6.11", "During the 7th year"]]]],
+    // PURE YEAR 2
+    ["PY2.1", "Algebraic methods: partial fractions and proof (Y2)", "PURE", ["Proof by contradiction (√2 irrational, infinite primes)", "Partial fractions incl. repeated factors", "Algebraic division with improper fractions"],
+      [["First step of proof by contradiction?", "Assume the opposite of the statement is true."]],
+      [["(5x + 1)/((x + 1)(x – 1)) = A/(x + 1) + B/(x – 1). A =", ["2", "3", "–2", "1"], 0, "Cover-up: x = –1 gives –4/–2 = 2."]],
+      [["Prove by contradiction that √2 is irrational.", 5, ["Assume √2 = a/b in lowest terms", "2b² = a² so a is even", "a = 2k → b² = 2k² so b is even", "Contradiction: a/b not in lowest terms"]]]],
+    ["PY2.2", "Functions and graphs (Y2)", "PURE", ["Modulus function and graphs", "Functions and mappings; domain and range", "Composite and inverse functions", "y = |f(x)| and y = f(|x|)", "Combining transformations", "Solving modulus problems"],
+      [["Domain of f⁻¹ = ?", "The range of f."]],
+      [["If f(x) = 2x + 1 and g(x) = x², fg(3) =", ["49", "19", "10", "37"], 1, "g(3) = 9, then f(9) = 19."]],
+      [["Solve |2x – 3| = 5 – x.", 4, ["2x – 3 = 5 – x → x = 8/3", "–(2x – 3) = 5 – x → x = –2", "Check both are valid"]]]],
+    ["PY2.3", "Sequences and series (Y2)", "PURE", ["Arithmetic sequences and series", "Geometric sequences and series", "Sum to infinity and convergence", "Sigma notation", "Recurrence relations; increasing, decreasing and periodic sequences", "Modelling with series"],
+      [["Sum to infinity of a geometric series?", "a / (1 – r), valid for |r| < 1"], ["Sum of an arithmetic series?", "n/2 (2a + (n – 1)d)"]],
+      [["Sum to infinity of 8 + 4 + 2 + … is:", ["14", "16", "12", "∞"], 1, "8 / (1 – ½) = 16."]],
+      [["A saver pays £100 in month 1, increasing by £10 each month. Find the total saved after 24 months.", 3, ["a = 100, d = 10, n = 24", "S = 12(200 + 230)", "= £5160"]]]],
+    ["PY2.4", "Binomial expansion for any n (Y2)", "PURE", ["Expanding (1 + x)ⁿ for rational n", "Validity |x| < 1", "Expanding (a + bx)ⁿ", "Using partial fractions with binomial expansion"],
+      [["When is (1 + bx)ⁿ (non-integer n) valid?", "|bx| < 1, i.e. |x| < 1/|b|"]],
+      [["The first two terms of (1 + x)^(–1) are:", ["1 + x", "1 – x", "1 – 2x", "1 + 2x"], 1, "1 + (–1)x = 1 – x."]],
+      [["Expand √(1 + 4x) up to x³ and state the range of validity.", 5, ["1 + 2x", "– 2x²", "+ 4x³", "Valid for |x| < 1/4"]]]],
+    ["PY2.5", "Radians (Y2)", "PURE", ["Radian measure", "Arc length s = rθ and sector area ½r²θ", "Solving trig equations in radians", "Small angle approximations"],
+      [["Small angle approximation for cos θ?", "cos θ ≈ 1 – θ²/2"]],
+      [["π/3 radians in degrees is:", ["30°", "60°", "90°", "120°"], 1, "π = 180°, so π/3 = 60°."]],
+      [["A sector has radius 6 cm and angle 0.8 rad. Find its perimeter and area.", 3, ["Arc = 4.8 cm", "Perimeter = 16.8 cm", "Area = ½ × 36 × 0.8 = 14.4 cm²"]]]],
+    ["PY2.6", "Trigonometric functions (Y2)", "PURE", ["sec, cosec and cot and their graphs", "Identities 1 + tan²θ = sec²θ, 1 + cot²θ = cosec²θ", "Inverse trig functions arcsin, arccos, arctan"],
+      [["1 + tan²θ = ?", "sec²θ"]],
+      [["sec θ = ", ["1/sin θ", "1/cos θ", "1/tan θ", "cos θ/sin θ"], 1, "Secant is the reciprocal of cosine."]],
+      [["Solve sec²x – 2tan x = 4 for 0 ≤ x < 360°.", 5, ["tan²x – 2tan x – 3 = 0", "(tan x – 3)(tan x + 1) = 0", "x = 71.6°, 251.6°", "x = 135°, 315°"]]]],
+    ["PY2.7", "Trigonometry and modelling (Y2)", "PURE", ["Addition formulae", "Double angle formulae", "R cos(θ ± α) and R sin(θ ± α)", "Proving trig identities", "Modelling with trig functions"],
+      [["sin 2A = ?", "2 sin A cos A"], ["cos 2A (three forms)?", "cos²A – sin²A = 2cos²A – 1 = 1 – 2sin²A"]],
+      [["3sin x + 4cos x can be written as R sin(x + α) with R =", ["7", "5", "1", "25"], 1, "R = √(9 + 16) = 5."]],
+      [["Express 3cos θ – 4sin θ in the form R cos(θ + α), and hence find its maximum value.", 4, ["R = 5", "tan α = 4/3, α = 53.1°", "5cos(θ + 53.1°)", "Maximum = 5"]]]],
+    ["PY2.8", "Parametric equations (Y2)", "PURE", ["Converting parametric to Cartesian", "Parametric curves and sketching", "Points of intersection", "Modelling with parametric equations"],
+      [["Cartesian form of x = cos t, y = sin t?", "x² + y² = 1"]],
+      [["If x = 2t and y = t², the Cartesian equation is:", ["y = x²/4", "y = 2x", "y = x²", "y = 4x²"], 0, "t = x/2, so y = x²/4."]],
+      [["A curve has x = t² + 1, y = 2t – 3. Find the Cartesian equation.", 3, ["t = (y + 3)/2", "x = ((y + 3)/2)² + 1", "Simplify correctly"]]]],
+    ["PY2.9", "Differentiation (Y2)", "PURE", ["Differentiating sin x and cos x from first principles", "Exponentials and logarithms", "Chain rule, product rule, quotient rule", "Differentiating trig functions incl. sec, cosec, cot", "Parametric differentiation", "Implicit differentiation", "Concave and convex functions; points of inflection", "Rates of change (connected rates)"],
+      [["Product rule?", "d(uv)/dx = u dv/dx + v du/dx"], ["Condition for a point of inflection?", "f''(x) = 0 and changes sign."]],
+      [["d/dx of ln(3x) is:", ["3/x", "1/x", "1/(3x)", "ln 3"], 1, "ln(3x) = ln 3 + ln x, so the derivative is 1/x."]],
+      [["Find dy/dx for x² + xy + y² = 7, and find the gradient at (1, 2).", 5, ["2x + y + x dy/dx + 2y dy/dx = 0", "dy/dx = –(2x + y)/(x + 2y)", "At (1, 2): –4/5"]]]],
+    ["PY2.10", "Numerical methods (Y2)", "PURE", ["Locating roots by change of sign", "Iteration x(n + 1) = g(x(n)); cobweb and staircase diagrams", "Newton–Raphson method", "Applications to modelling"],
+      [["Newton–Raphson formula?", "x(n + 1) = x(n) – f(x(n)) / f'(x(n))"]],
+      [["Newton–Raphson fails when:", ["f(x) = 0", "f'(x(n)) = 0", "x(n) is negative", "f is a polynomial"], 1, "You'd be dividing by zero: the tangent is horizontal."]],
+      [["Show that f(x) = x³ – 3x – 5 has a root between 2 and 3, then apply Newton–Raphson once with x₀ = 2.", 4, ["f(2) = –3, f(3) = 13: sign change", "f'(x) = 3x² – 3, f'(2) = 9", "x₁ = 2 + 3/9 = 2.333"]]]],
+    ["PY2.11", "Integration (Y2)", "PURE", ["Integrating standard functions (eˣ, 1/x, trig)", "Reverse chain rule", "Trig identities in integration", "Integration by substitution", "Integration by parts", "Partial fractions in integration", "Area between curves (incl. parametric)", "Trapezium rule", "Differential equations (separating variables) and modelling"],
+      [["Integration by parts formula?", "∫u dv/dx dx = uv – ∫v du/dx dx"], ["∫1/x dx?", "ln|x| + c"]],
+      [["∫ e^(2x) dx =", ["e^(2x) + c", "2e^(2x) + c", "½e^(2x) + c", "e^(2x)/x + c"], 2, "Reverse chain rule: divide by 2."]],
+      [["Find ∫ x e^x dx.", 3, ["u = x, dv/dx = eˣ", "xeˣ – ∫eˣ dx", "xeˣ – eˣ + c"]],
+       ["Solve dy/dx = 2xy given y = 3 when x = 0.", 5, ["Separate: ∫1/y dy = ∫2x dx", "ln y = x² + c", "y = Ae^(x²)", "A = 3, so y = 3e^(x²)"]]]],
+    ["PY2.12", "Vectors in 3D (Y2)", "PURE", ["3D coordinates and vectors", "Magnitude and distance in 3D", "Solving geometric problems in 3D", "Applications to mechanics"],
+      [["Magnitude of 2i + 3j + 6k?", "7"]],
+      [["Distance between (1, 2, 3) and (4, 6, 3):", ["5", "7", "25", "√7"], 0, "√(9 + 16 + 0) = 5."]],
+      [["Find the angle between the vector 3i – 2j + k and the positive z-axis.", 3, ["Magnitude = √14", "cos θ = 1/√14", "θ = 74.5°"]]]],
+    // STATISTICS
+    ["S1.1", "Data collection (Y1)", "STATS", ["Population vs sample; census", "Sampling methods: random (simple, systematic, stratified)", "Non-random sampling: quota, opportunity", "Types of data", "The large data set"],
+      [["Difference between stratified and quota sampling?", "Stratified is random within strata; quota isn't random (the interviewer picks people)."]],
+      [["Choosing every 10th name from a list after a random start is:", ["Simple random", "Systematic", "Stratified", "Quota"], 1, "Regular intervals from a random start make it systematic."]],
+      [["Give one advantage and one disadvantage of opportunity sampling.", 2, ["Advantage: quick, easy, cheap", "Disadvantage: unlikely to be representative / biased"]]]],
+    ["S1.2", "Measures of location and spread (Y1)", "STATS", ["Mean, median and mode incl. from grouped data (interpolation)", "Quartiles, percentiles and IQR", "Variance and standard deviation", "Coding"],
+      [["Formula for variance?", "Σx²/n – (x̄)²"]],
+      [["Data is coded y = (x – 50)/10. If ȳ = 2, then x̄ =", ["70", "52", "20", "25"], 0, "x̄ = 10(2) + 50 = 70."]],
+      [["For 10 values, Σx = 120 and Σx² = 1650. Find the mean and standard deviation.", 3, ["Mean = 12", "Variance = 165 – 144 = 21", "SD = 4.58"]]]],
+    ["S1.3", "Representations of data (Y1)", "STATS", ["Outliers (1.5 × IQR rule)", "Box plots", "Cumulative frequency", "Histograms (frequency density)", "Comparing data sets"],
+      [["Frequency density = ?", "Frequency ÷ class width"]],
+      [["With Q1 = 20 and Q3 = 30, an outlier is any value above:", ["40", "45", "35", "50"], 1, "Q3 + 1.5 × IQR = 30 + 15 = 45."]],
+      [["Compare two box plots for daily rainfall in two towns (state two comparisons in context).", 4, ["Compare a measure of location (median) in context", "Compare spread (IQR/range) in context", "Interpret what it means for the weather in each town"]]]],
+    ["S1.4", "Correlation (Y1 & Y2)", "STATS", ["Scatter diagrams and correlation", "Linear regression; interpolation vs extrapolation", "Exponential models and log-linear data (Y2)", "Product moment correlation coefficient (Y2)", "Hypothesis testing for zero correlation (Y2)"],
+      [["Why is extrapolation unreliable?", "It predicts outside the range of the data, where the relationship may not hold."]],
+      [["A PMCC of –0.92 shows:", ["Weak positive correlation", "Strong negative correlation", "No correlation", "Causation"], 1, "Close to –1 means strong negative correlation, but that doesn't mean causation."]],
+      [["Test at 5% whether there is positive correlation given r = 0.62, n = 10 (critical value 0.5494).", 4, ["H0: ρ = 0, H1: ρ > 0", "0.62 > 0.5494", "Reject H0", "Conclusion in context: evidence of positive correlation"]]]],
+    ["S1.5", "Probability (Y1 & Y2)", "STATS", ["Venn diagrams", "Mutually exclusive and independent events", "Tree diagrams", "Set notation (Y2)", "Conditional probability (Y2)", "Probability formulae P(A ∪ B), P(A | B) (Y2)"],
+      [["Condition for independence?", "P(A ∩ B) = P(A) × P(B)"], ["P(A | B) = ?", "P(A ∩ B) / P(B)"]],
+      [["P(A) = 0.3, P(B) = 0.5, A and B independent. P(A ∩ B) =", ["0.8", "0.15", "0.2", "0.65"], 1, "0.3 × 0.5 = 0.15."]],
+      [["P(A) = 0.4, P(B) = 0.5 and P(A ∪ B) = 0.7. Find P(A | B) and determine whether A and B are independent.", 4, ["P(A ∩ B) = 0.2", "P(A | B) = 0.4", "Equals P(A), so independent"]]]],
+    ["S1.6", "Statistical distributions (Y1)", "STATS", ["Discrete probability distributions", "Binomial distribution B(n, p) and conditions", "Cumulative binomial probabilities"],
+      [["Four conditions for a binomial distribution?", "Fixed n trials; two outcomes; constant p; trials independent."]],
+      [["X ~ B(10, 0.5). P(X = 0) =", ["0.5", "1/1024", "1/10", "0"], 1, "0.5¹⁰ = 1/1024."]],
+      [["X ~ B(20, 0.3). Find P(X ≤ 4) and P(X > 8).", 3, ["P(X ≤ 4) = 0.2375", "P(X > 8) = 1 – P(X ≤ 8)", "= 1 – 0.8867 = 0.1133"]]]],
+    ["S1.7", "Hypothesis testing (Y1)", "STATS", ["Null and alternative hypotheses", "Critical values and critical regions", "One-tailed and two-tailed tests", "Actual significance level"],
+      [["What is a critical region?", "The range of values of the test statistic that would lead to rejecting H0."]],
+      [["In a two-tailed test at 5%, each tail has:", ["5%", "2.5%", "10%", "1%"], 1, "Split equally between the tails."]],
+      [["A coin is thought to be biased towards heads. In 20 flips there are 15 heads. Test at 5%.", 5, ["H0: p = 0.5, H1: p > 0.5", "X ~ B(20, 0.5)", "P(X ≥ 15) = 0.0207", "< 0.05 so reject H0", "Evidence the coin is biased towards heads"]]]],
+    ["S2.1", "Normal distribution (Y2)", "STATS", ["Properties of the normal distribution", "Finding probabilities with a calculator", "Inverse normal", "Standard normal Z and finding μ and σ", "Approximating a binomial with a normal (continuity correction)", "Hypothesis testing with the normal distribution (sample mean)"],
+      [["Approximately what % of data lies within 2σ of μ?", "About 95%."], ["Conditions for a normal approximation to B(n, p)?", "n large and p close to 0.5 (np > 5 and nq > 5)."]],
+      [["X ~ N(50, 4²). P(X > 50) =", ["0.25", "0.5", "0.95", "1"], 1, "The distribution is symmetric about the mean."]],
+      [["X ~ N(μ, 5²) and P(X < 40) = 0.2. Find μ.", 3, ["z = –0.8416", "(40 – μ)/5 = –0.8416", "μ = 44.2"]]]],
+    // MECHANICS
+    ["M1.1", "Modelling in mechanics (Y1)", "MECH", ["Modelling assumptions (particle, light, inextensible, smooth)", "SI units and quantities", "Working with vectors"],
+      [["What does 'light' mean in a model?", "It has negligible mass."]],
+      [["Modelling a ball as a particle means ignoring:", ["Its weight", "Its size and rotation", "Gravity", "Its velocity"], 1, "A particle has mass but negligible dimensions."]],
+      [["State two modelling assumptions for a car towing a trailer, and their effect.", 2, ["Tow bar is light and inextensible: same acceleration", "Car and trailer as particles: ignore rotation"]]]],
+    ["M1.2", "Constant acceleration (Y1)", "MECH", ["Displacement–time and velocity–time graphs", "SUVAT equations", "Vertical motion under gravity"],
+      [["The five SUVAT variables?", "s, u, v, a, t"], ["Area under a v–t graph gives?", "Displacement."]],
+      [["A ball is dropped from rest. After 2 s (g = 9.8) its speed is:", ["9.8 m/s", "19.6 m/s", "4.9 m/s", "39.2 m/s"], 1, "v = u + at = 0 + 9.8 × 2."]],
+      [["A ball is projected vertically upwards at 14 m/s. Find the maximum height and the time to return to the start.", 4, ["v² = u² + 2as → 0 = 196 – 19.6s", "s = 10 m", "Time to top = 14/9.8 = 1.43 s", "Total 2.86 s"]]]],
+    ["M1.3", "Forces and motion (Y1)", "MECH", ["Force diagrams; resultant forces", "Newton's first, second and third laws", "Connected particles", "Pulleys"],
+      [["Newton's second law?", "F = ma (resultant force = mass × acceleration)."]],
+      [["A 4 kg mass has resultant force 10 N. Acceleration =", ["40", "2.5", "0.4", "14"], 1, "a = F/m = 2.5 m/s²."]],
+      [["Two particles of 3 kg and 5 kg hang over a smooth pulley. Find the acceleration and the tension.", 5, ["5g – T = 5a", "T – 3g = 3a", "a = 2g/8 = 2.45 m/s²", "T = 36.75 N"]]]],
+    ["M1.4", "Variable acceleration (Y1)", "MECH", ["Functions of time", "Using differentiation (v = ds/dt, a = dv/dt)", "Maxima and minima problems", "Using integration", "Deriving constant acceleration formulae"],
+      [["How do you get velocity from acceleration?", "Integrate with respect to t (and add a constant)."]],
+      [["If s = t³ – 6t, the velocity at t = 2 is:", ["6", "–4", "12", "0"], 0, "v = 3t² – 6 = 6."]],
+      [["v = 6t – t² for 0 ≤ t ≤ 6. Find the maximum velocity and the total distance travelled.", 5, ["dv/dt = 6 – 2t = 0 → t = 3", "v max = 9 m/s", "∫₀⁶(6t – t²) dt", "= 36 m"]]]],
+    ["M2.1", "Moments (Y2)", "MECH", ["Moment = force × perpendicular distance", "Resultant moments", "Equilibrium of rigid bodies", "Centres of mass", "Tilting"],
+      [["Conditions for equilibrium of a rigid body?", "Resultant force is zero and resultant moment about any point is zero."]],
+      [["A 10 N force acts 0.5 m from a pivot. Moment =", ["20 Nm", "5 Nm", "10.5 Nm", "2 Nm"], 1, "10 × 0.5 = 5 Nm."]],
+      [["A uniform plank of 4 m and 20 kg rests on supports at each end. A 60 kg person stands 1 m from A. Find the reaction forces.", 4, ["Moments about A: R_B × 4 = 20g × 2 + 60g × 1", "R_B = 25g = 245 N", "R_A + R_B = 80g", "R_A = 55g = 539 N"]]]],
+    ["M2.2", "Forces and friction (Y2)", "MECH", ["Resolving forces", "Inclined planes", "Friction F ≤ μR", "Limiting friction"],
+      [["Friction inequality?", "F ≤ μR, with equality when limiting."]],
+      [["On a smooth plane inclined at θ, the component of weight down the slope is:", ["mg cos θ", "mg sin θ", "mg tan θ", "mg"], 1, "Resolve parallel to the plane."]],
+      [["A 5 kg block on a rough plane inclined at 30° is on the point of slipping. Find μ.", 4, ["R = 5g cos 30", "F = 5g sin 30", "μ = tan 30", "μ = 0.577"]]]],
+    ["M2.3", "Projectiles (Y2)", "MECH", ["Horizontal projection", "Horizontal and vertical components", "Projection at any angle", "Projectile motion formulae (range, time of flight, max height)"],
+      [["Horizontal acceleration of a projectile (no air resistance)?", "Zero: horizontal velocity is constant."]],
+      [["A ball projected horizontally at 10 m/s from 19.6 m lands after:", ["1 s", "2 s", "4 s", "1.96 s"], 1, "19.6 = ½(9.8)t², so t = 2 s."]],
+      [["A ball is kicked at 20 m/s at 30° above horizontal. Find the time of flight and the range.", 5, ["Vertical u = 10, horizontal = 17.3", "0 = 10t – 4.9t²", "t = 2.04 s", "Range = 17.3 × 2.04 = 35.3 m"]]]],
+    ["M2.4", "Applications of forces (Y2)", "MECH", ["Static particles", "Modelling with statics", "Friction and static particles", "Static rigid bodies (ladders)", "Dynamics and inclined planes", "Connected particles on slopes"],
+      [["In a ladder problem, why take moments about the base?", "It eliminates two unknown forces (friction and the normal reaction at the ground)."]],
+      [["A particle in equilibrium under three forces means:", ["Resultant is non-zero", "Forces form a closed triangle", "It must be at rest on a slope", "Friction is zero"], 1, "Vector sum zero means the forces form a closed triangle."]],
+      [["A uniform ladder rests against a smooth wall on rough ground at 60° to the horizontal. Find the minimum μ.", 6, ["Resolve: R = W, F = S", "Moments about base: S × l sin 60 = W × (l/2) cos 60", "S = W/(2tan 60)", "μ ≥ 1/(2√3) = 0.289"]]]],
+    ["M2.5", "Further kinematics (Y2)", "MECH", ["Vectors in kinematics", "Vector methods with projectiles", "Variable acceleration in 1D and 2D", "Differentiating and integrating vectors"],
+      [["Velocity vector from position r(t)?", "v = dr/dt, differentiating each component."]],
+      [["If r = t²i + 3tj, then v at t = 1 is:", ["2i + 3j", "i + 3j", "2i", "3j"], 0, "v = 2ti + 3j."]],
+      [["A particle has velocity v = (3t² – 4)i + 2tj. Find its acceleration when t = 2 and its speed then.", 4, ["a = 6ti + 2j → 12i + 2j", "v(2) = 8i + 4j", "Speed = √80 = 8.94 m/s"]]]]
+  ]
+};
+
+// OCR A Level Geography (H481)
+// 8th element = option key (null = compulsory)
+const GEOG = {
+  id: "geog", name: "Geography", board: "OCR A Level · H481", color: "#f6ad55",
+  papers: [
+    { id: "C1", name: "Component 1 – Physical systems (H481/01)", short: "Physical", link: "https://www.physicsandmathstutor.com/past-papers/a-level-geography/ocr-component-1/" },
+    { id: "C2", name: "Component 2 – Human interactions (H481/02)", short: "Human", link: "https://www.physicsandmathstutor.com/past-papers/a-level-geography/ocr-component-2/" },
+    { id: "C3", name: "Component 3 – Geographical debates (H481/03)", short: "Debates", link: "https://www.physicsandmathstutor.com/past-papers/a-level-geography/ocr-component-3/" },
+    { id: "NEA", name: "Component 4 – Independent investigation (NEA)", short: "NEA", link: "https://www.ocr.org.uk/qualifications/as-and-a-level/geography-h081-h481-from-2016/" }
+  ],
+  extraLinks: [
+    { label: "PMT OCR Geography revision", url: "https://www.physicsandmathstutor.com/geography-revision/a-level-ocr/" },
+    { label: "Save My Exams OCR past papers", url: "https://www.savemyexams.com/a-level/geography/ocr/past-papers/" }
+  ],
+  options: [
+    { group: "Landscape system (pick 1)", items: [["coastal", "Coastal landscapes"], ["glaciated", "Glaciated landscapes"], ["dryland", "Dryland landscapes"]] },
+    { group: "Global connections (pick 1)", items: [["trade", "Trade in the contemporary world"], ["migration", "Global migration"]] },
+    { group: "Global governance (pick 1)", items: [["rights", "Human rights"], ["borders", "Power and borders"]] },
+    { group: "Geographical debates (pick 2)", items: [["disease", "Disease dilemmas"], ["oceans", "Exploring oceans"], ["climate", "Climate change"], ["food", "Future of food"], ["hazards", "Hazardous Earth"]] }
+  ],
+  defaultOptions: { disease: true, oceans: true },
+  topics: [
+    ["GE1.1", "Coastal landscapes", "C1", [
+      "1.1 Coastal landscapes as open systems: inputs, outputs, flows/transfers, stores; dynamic equilibrium and feedback",
+      "1.1 Sediment cells and sediment budgets",
+      "1.1 Influence of wind, waves (constructive/destructive), tides, geology and ocean currents",
+      "1.2 Weathering: mechanical, chemical, biological; mass movement",
+      "1.2 Marine erosion processes: hydraulic action, abrasion, attrition, solution",
+      "1.2 Transportation (incl. longshore drift) and deposition",
+      "1.2 Erosional landforms: cliffs, wave-cut platforms, caves, arches, stacks, stumps, headlands and bays",
+      "1.2 Depositional landforms: beaches, spits, bars, tombolos, salt marshes, sand dunes",
+      "1.2 Landform assemblages; the role of human activity",
+      "1.3 Sea level change (eustatic and isostatic); emergent and submergent landforms",
+      "1.3 How coastal landforms evolve as climate changes",
+      "Case study: two contrasting coastal landscapes (high-energy and low-energy)"
+    ], [
+      ["What is a sediment cell?", "A stretch of coastline (often between headlands) within which sediment movement is largely self-contained."],
+      ["Eustatic vs isostatic change?", "Eustatic is a global change in sea level (e.g. ice melting); isostatic is the land rising or sinking (e.g. post-glacial rebound)."]
+    ], [
+      ["A ria is an example of a:", ["Emergent landform", "Submergent landform", "Depositional landform", "Erosional landform caused by waves"], 1, "Rias are drowned river valleys formed by sea level rise."]
+    ], [
+      ["Explain how a spit is formed.", 4, ["Longshore drift transports sediment along the coast", "Change in coastline direction / river estuary", "Deposition as energy falls; extends into the sea", "Recurved end from secondary wind/wave direction; salt marsh behind"]],
+      ["Assess the extent to which coastal landforms are the result of marine processes.", 16, ["Marine erosion forms cliffs, arches and stacks", "Sub-aerial weathering and mass movement also matter", "Geology controls rate and form (concordant vs discordant coasts)", "Sea level change creates emergent and submergent features", "Human activity, e.g. groynes", "Use of named case studies and a judgement"]]
+    ], "coastal"],
+    ["GE1.2", "Glaciated landscapes", "C1", [
+      "1.1 Glaciated landscapes as open systems; glacier mass balance (accumulation vs ablation)",
+      "1.1 Warm-based vs cold-based glaciers; glacier movement (basal sliding, internal deformation)",
+      "1.2 Glacial erosion: plucking, abrasion; weathering (freeze-thaw)",
+      "1.2 Erosional landforms: cirques, arêtes, pyramidal peaks, troughs, hanging valleys, roches moutonnées",
+      "1.2 Depositional landforms: moraines, drumlins, erratics",
+      "1.2 Fluvioglacial landforms: eskers, kames, outwash plains",
+      "1.2 Periglacial landforms: patterned ground, pingos, solifluction lobes",
+      "1.3 How glaciated landscapes evolve over time as climate changes (Pleistocene)",
+      "Case study: two contrasting glaciated landscapes (active and relict)"
+    ], [
+      ["What is glacier mass balance?", "The difference between accumulation and ablation over a year."],
+      ["Two processes of glacial erosion?", "Plucking and abrasion."]
+    ], [
+      ["A drumlin is formed by:", ["Fluvioglacial deposition", "Glacial deposition and moulding under moving ice", "Freeze-thaw", "Plucking"], 1, "Drumlins are streamlined mounds of till shaped by the ice above."]
+    ], [
+      ["Explain the formation of a cirque.", 4, ["Snow accumulates in a hollow and compacts to ice", "Freeze-thaw and plucking on the backwall", "Rotational movement and abrasion deepen the basin", "Lip formed where erosion is lower; tarn after melting"]]
+    ], "glaciated"],
+    ["GE1.3", "Dryland landscapes", "C1", [
+      "1.1 Drylands as open systems; aridity index; hot, mid- and high-latitude deserts",
+      "1.2 Weathering, wind and water processes (aeolian and fluvial)",
+      "1.2 Landforms: dunes, yardangs, wadis, alluvial fans, pediments",
+      "1.3 How dryland landforms evolve as climate changes",
+      "Case study: two contrasting dryland landscapes"
+    ], [["Name two aeolian erosion processes.", "Deflation and abrasion."]],
+      [["A wadi is formed mainly by:", ["Wind erosion", "Ephemeral flash floods", "Glacial meltwater", "Coastal processes"], 1, "Wadis are steep-sided channels cut by intense, short-lived rainfall events."]],
+      [["Explain the formation of an alluvial fan.", 4, ["Flash flood carries sediment from a mountain", "Water reaches a flat plain, energy drops", "Deposition in a fan shape", "Sorting: coarse near the apex"]]], "dryland"],
+    ["GE2", "Earth's life support systems", "C1", [
+      "2.1 Importance of water and carbon to life on Earth",
+      "2.2 The water cycle as a system: stores (oceans, cryosphere, atmosphere, groundwater) and flows",
+      "2.2 Water cycle processes: evaporation, condensation, cloud formation, precipitation, transpiration, infiltration, runoff",
+      "2.2 Drainage basins as open systems",
+      "2.3 The carbon cycle: stores (lithosphere, hydrosphere, biosphere, atmosphere) and flows",
+      "2.3 Carbon processes: photosynthesis, respiration, decomposition, combustion, sequestration, weathering",
+      "2.4 How water and carbon cycles change over time: natural (seasonal, wildfires, volcanoes)",
+      "2.4 Human impacts: deforestation, farming, urbanisation, fossil fuel extraction",
+      "2.5 Interdependence of the water and carbon cycles; feedback loops",
+      "Case study: tropical rainforest (e.g. Amazon) – water and carbon cycles",
+      "Case study: Arctic tundra – water and carbon cycles; permafrost",
+      "2.6 Management strategies to protect the cycles"
+    ], [
+      ["Largest carbon store on Earth?", "The lithosphere (sedimentary rocks)."],
+      ["Why is thawing permafrost a positive feedback?", "It releases CO₂ and methane, which causes more warming and more thawing."]
+    ], [
+      ["Which process moves carbon from the atmosphere to the biosphere?", ["Respiration", "Combustion", "Photosynthesis", "Decomposition"], 2, "Plants take in CO₂ during photosynthesis."]
+    ], [
+      ["Explain how deforestation affects the water cycle in a tropical rainforest.", 4, ["Less interception and transpiration", "More surface runoff, less infiltration", "Reduced precipitation (less evapotranspiration recycling)", "Soil erosion and flooding"]],
+      ["Assess the extent to which the water and carbon cycles are linked.", 12, ["Photosynthesis needs water; vegetation links both", "Ocean: CO₂ dissolves (solubility pump); temperature effect", "Feedback: warming → more evaporation → more water vapour", "Permafrost thaw links both", "Evaluation with case studies (Amazon, Arctic)"]]
+    ], null],
+    ["GE3", "Changing spaces; making places", "C2", [
+      "3.1 What makes a place: meaning, identity, insider vs outsider perspectives",
+      "3.1 Near and far places; experienced vs media places",
+      "3.2 Endogenous and exogenous factors that shape places",
+      "3.2 Shifting flows of people, resources, money, investment and ideas",
+      "3.3 How economic change creates social inequalities; deprivation measures (IMD)",
+      "3.4 How places are represented: formal (census, statistics) vs informal (art, media, social media)",
+      "3.4 Quantitative and qualitative sources to represent place",
+      "3.5 Place-making: rebranding, regeneration and reimaging; players involved",
+      "3.5 Successes and limitations of place-making",
+      "Place study 1: your local place",
+      "Place study 2: a contrasting distant place"
+    ], [
+      ["Endogenous vs exogenous factors?", "Endogenous are a place's internal characteristics (location, topography, land use); exogenous are its relationships with other places (flows of people, money, ideas)."],
+      ["What is rebranding?", "Changing the image of a place to attract investment, tourists or residents."]
+    ], [
+      ["Which is an informal representation of place?", ["Census data", "Index of Multiple Deprivation", "A TV documentary", "Land Registry data"], 2, "Media, art and film are informal representations."]
+    ], [
+      ["Explain how past connections have shaped a place you have studied.", 4, ["Identify a past connection (e.g. trade, colonial links, industry)", "How it shaped demographics, economy or culture", "Specific detail from the place study", "Link to identity today"]],
+      ["To what extent is place-making successful in changing perceptions of places?", 16, ["Examples of rebranding/regeneration (e.g. Olympic Park, Liverpool)", "Successes: investment, jobs, image", "Limitations: gentrification, displacement, superficial change", "Insider vs outsider views differ", "Balanced conclusion with evidence"]]
+    ], null],
+    ["GE4.1", "Global connections: Trade", "C2", [
+      "Global systems: interdependence, flows of goods, services, capital",
+      "Patterns of global trade and changes over time",
+      "Role of TNCs in trade; outsourcing and supply chains",
+      "Trade agreements, trading blocs and the WTO",
+      "Unequal power and access to markets; trade and development",
+      "Case study: a global commodity or TNC and its impacts",
+      "Case study: a country and its trade relations"
+    ], [["What is a TNC?", "A transnational corporation operating in more than one country."]],
+      [["The WTO aims to:", ["Increase tariffs", "Promote free trade", "Set exchange rates", "Provide aid"], 1, "The WTO promotes trade liberalisation and settles disputes."]],
+      [["Assess the extent to which global trade benefits all countries equally.", 16, ["Comparative advantage; growth in emerging economies", "Unequal terms of trade; primary product dependency", "Power of TNCs and trading blocs", "Case study evidence; judgement"]]], "trade"],
+    ["GE4.2", "Global connections: Migration", "C2", [
+      "Global systems: interdependence and flows of people",
+      "Patterns and trends of international migration",
+      "Causes of migration: push/pull, economic, environmental, conflict",
+      "Impacts of migration on source and host countries (remittances, brain drain)",
+      "Migration policies and global governance of migration",
+      "Case study: a country with high levels of emigration/immigration",
+      "Unequal power relations in migration"
+    ], [["What are remittances?", "Money sent home by migrants to their country of origin."]],
+      [["'Brain drain' refers to:", ["Loss of skilled workers from a country", "Low literacy", "Return migration", "Internal migration"], 0, "Skilled emigration reduces a country's human capital."]],
+      [["Evaluate the economic impacts of international migration on host countries.", 16, ["Fills labour shortages; tax contributions", "Pressure on services and housing", "Wage effects on low skilled", "Cultural diversity; case study evidence; judgement"]]], "migration"],
+    ["GE4.3", "Global governance: Human rights", "C2", [
+      "Concept of human rights; UDHR and ECHR",
+      "Variation in human rights between countries",
+      "Role of global governance (UN, ICC, NGOs) in protecting rights",
+      "Interventions: military, development aid, sanctions",
+      "Women's rights and development",
+      "Case studies of interventions and their outcomes"
+    ], [["What is the UDHR?", "The Universal Declaration of Human Rights (1948), setting out fundamental rights for all people."]],
+      [["Which organisation tries individuals for crimes against humanity?", ["WTO", "ICC", "IMF", "OPEC"], 1, "The International Criminal Court."]],
+      [["Assess the effectiveness of military intervention in protecting human rights.", 16, ["Examples: Libya, Iraq, Sierra Leone", "Successes vs unintended consequences", "Sovereignty concerns", "Alternatives: aid, sanctions; judgement"]]], "rights"],
+    ["GE4.4", "Global governance: Power and borders", "C2", [
+      "Sovereignty and territorial integrity",
+      "Nation states, borders and how they're contested",
+      "Causes and consequences of conflict over borders",
+      "Role of global governance (UN) in conflict and peace",
+      "Interventions in sovereign states",
+      "Case studies of contested borders and interventions"
+    ], [["What is sovereignty?", "A state's supreme authority to govern itself within its borders."]],
+      [["Which UN body can authorise military action?", ["General Assembly", "Security Council", "WHO", "UNESCO"], 1, "The Security Council (with five permanent members holding a veto)."]],
+      [["To what extent are national borders becoming less important?", 16, ["Globalisation, free movement (e.g. Schengen)", "Rise of nationalism and border walls", "Contested borders, e.g. Crimea", "Judgement"]]], "borders"],
+    ["GE5.1", "Disease dilemmas", "C3", [
+      "1.1 Global patterns of disease: communicable vs non-communicable",
+      "1.1 The epidemiological transition model",
+      "1.2 Physical factors in disease: climate, vectors (e.g. malaria), topography, seasonality",
+      "1.2 Human factors: poverty, sanitation, population density, healthcare access",
+      "1.3 Disease diffusion: contagious, relocation, expansion, hierarchical; Hägerstrand model",
+      "1.3 Global pandemics and how they spread (e.g. COVID-19, influenza)",
+      "1.4 Natural hazards and disease outbreaks (e.g. cholera after the Haiti earthquake)",
+      "2.1 Case study: a communicable disease (e.g. malaria) – causes, impacts, management",
+      "2.2 Non-communicable diseases: global patterns, links to lifestyle and development",
+      "2.3 Case study: a non-communicable disease (e.g. CVD, cancer, diabetes)",
+      "3.1 Health and development: disease as a barrier to development",
+      "3.2 Mitigation and management: vaccination, prevention, WHO, NGOs, pharmaceutical companies",
+      "3.3 Role of global players in disease management; ethical dilemmas",
+      "3.4 Debate: can diseases ever be eradicated? (smallpox, polio)"
+    ], [
+      ["What does the epidemiological transition describe?", "A shift from communicable to non-communicable diseases as countries develop."],
+      ["Name four types of disease diffusion.", "Contagious, relocation, expansion, hierarchical."],
+      ["Main vector for malaria?", "Female Anopheles mosquito."]
+    ], [
+      ["Which disease has been eradicated globally?", ["Polio", "Malaria", "Smallpox", "Measles"], 2, "Smallpox was declared eradicated by the WHO in 1980."],
+      ["Spread of a disease from a capital city to other large cities first is:", ["Contagious diffusion", "Hierarchical diffusion", "Relocation diffusion", "Random diffusion"], 1, "Hierarchical diffusion moves down the urban hierarchy."]
+    ], [
+      ["Explain how physical factors affect the distribution of malaria.", 4, ["Temperature 16–32°C for mosquito/parasite development", "Rainfall creates breeding grounds (stagnant water)", "Altitude: highlands are cooler, so fewer cases", "Seasonal patterns"]],
+      ["'Disease is a greater barrier to development than poverty.' Discuss.", 16, ["Disease reduces productivity, life expectancy, education", "Poverty causes disease (sanitation, healthcare)", "Two-way relationship: cycle of poverty and disease", "Case studies: malaria in sub-Saharan Africa; COVID economic impacts", "Judgement"]],
+      ["To what extent can global players successfully manage the spread of communicable diseases?", 33, ["Role of WHO, governments, NGOs, pharma (e.g. GAVI, Gates Foundation)", "Successes: smallpox eradication; polio nearly eradicated", "Limits: funding, conflict, anti-vax, resistance (malaria, antibiotics)", "Pandemic response: COVID vaccine inequality", "Use of synoptic links (hazards, development)", "Sustained, evidence-based judgement"]]
+    ], "disease"],
+    ["GE5.2", "Exploring oceans", "C3", [
+      "1.1 Ocean basins: physical characteristics, depth zones, ocean floor features",
+      "1.2 Ocean temperature, salinity and density; thermohaline circulation",
+      "1.3 Ocean currents and upwelling; their role in climate",
+      "1.4 Ocean ecosystems and biodiversity; coral reefs",
+      "2.1 Ocean resources: biological (fishing), mineral (deep-sea mining) and energy (oil, gas, renewables)",
+      "2.2 Ownership and exploitation: UNCLOS, territorial waters and EEZs",
+      "2.3 Conflicts over ocean resources (e.g. South China Sea, Arctic)",
+      "2.4 Human use: shipping, trade routes, globalisation",
+      "3.1 Threats: overfishing and its impacts",
+      "3.2 Pollution: plastics, oil spills, eutrophication",
+      "3.3 Climate change: ocean warming, acidification, coral bleaching, sea level rise",
+      "3.4 Management and sustainability: MPAs, quotas, international agreements",
+      "Case studies of ocean exploitation and management"
+    ], [
+      ["What is an EEZ?", "An Exclusive Economic Zone: up to 200 nautical miles from the coast, where a state has rights to resources."],
+      ["What drives thermohaline circulation?", "Differences in water density caused by temperature and salinity."],
+      ["Why does ocean acidification happen?", "Oceans absorb CO₂, forming carbonic acid, which lowers pH."]
+    ], [
+      ["UNCLOS sets territorial waters at:", ["12 nautical miles", "50 nautical miles", "200 nautical miles", "350 nautical miles"], 0, "Territorial sea is 12 nm; the EEZ extends to 200 nm."]
+    ], [
+      ["Explain how ocean acidification threatens marine ecosystems.", 4, ["CO₂ absorption → carbonic acid → lower pH", "Carbonate ions reduced: shell/skeleton formation harder", "Coral reefs weakened, so biodiversity falls", "Knock-on effects up the food chain"]],
+      ["'The exploitation of ocean resources will inevitably lead to conflict.' Discuss.", 33, ["Competition for fish, oil, minerals and seabed rights", "Examples: South China Sea, Cod Wars, Arctic", "UNCLOS and international law resolve disputes", "Cooperation: Antarctic Treaty, regional fisheries agreements", "Role of superpowers; climate change opening Arctic", "Balanced judgement"]]
+    ], "oceans"],
+    ["GE5.3", "Climate change", "C3", [
+      "Natural causes of climate change and evidence over time",
+      "Enhanced greenhouse effect and human causes",
+      "Impacts on people and environments",
+      "Mitigation and adaptation strategies",
+      "Global governance: Paris Agreement, COP",
+      "Case studies"
+    ], [["Difference between mitigation and adaptation?", "Mitigation reduces the causes (emissions); adaptation adjusts to the impacts."]],
+      [["The Paris Agreement aims to limit warming to well below:", ["1°C", "2°C", "3°C", "4°C"], 1, "Well below 2°C, pursuing 1.5°C."]],
+      [["To what extent is adaptation more important than mitigation?", 33, ["Both needed", "Development level matters", "Judgement"]]], "climate"],
+    ["GE5.4", "Future of food", "C3", [
+      "Global patterns of food production and consumption",
+      "Food security and insecurity: causes",
+      "Impacts of climate change on food",
+      "Technological fixes (GM, irrigation) vs sustainable approaches",
+      "Players in food systems: TNCs, governments",
+      "Case studies"
+    ], [["Four pillars of food security?", "Availability, access, utilisation, stability."]],
+      [["The Green Revolution mainly involved:", ["Organic farming", "High-yield varieties and fertilisers", "Reducing irrigation", "Agroforestry"], 1, "HYVs, fertilisers and irrigation."]],
+      [["Discuss whether technology can solve global food insecurity.", 33, ["Successes and limits", "Access vs availability", "Judgement"]]], "food"],
+    ["GE5.5", "Hazardous Earth", "C3", [
+      "Plate tectonics theory and evidence",
+      "Volcanic hazards and their distribution",
+      "Seismic hazards and their distribution",
+      "Impacts and vulnerability",
+      "Management: prediction, protection, preparation",
+      "Case studies"
+    ], [["What is the Benioff zone?", "The zone of earthquakes along a subducting plate."]],
+      [["Tsunamis are most commonly triggered by:", ["Strike-slip earthquakes", "Submarine megathrust earthquakes", "Lava flows", "Landslides only"], 1, "Vertical displacement of the seabed at subduction zones."]],
+      [["To what extent is vulnerability more important than magnitude in determining hazard impacts?", 33, ["Case study comparison", "Development, governance", "Judgement"]]], "hazards"],
+    ["GE6", "Independent investigation (NEA)", "NEA", [
+      "Choosing a question linked to the spec; aims and hypotheses",
+      "Literature review and context",
+      "Methodology: primary and secondary data collection, sampling",
+      "Data presentation: graphs, maps, GIS",
+      "Data analysis incl. statistical tests (e.g. Spearman's rank, chi-squared)",
+      "Conclusions linked to hypotheses",
+      "Evaluation of methods and reliability; ethics and risk",
+      "Word count (3000–4000) and referencing"
+    ], [["What does Spearman's rank test?", "The strength and direction of correlation between two ranked variables."]],
+      [["A statistical test showing a difference between observed and expected frequencies is:", ["Spearman's rank", "Chi-squared", "Mean", "IQR"], 1, "Chi-squared compares observed and expected frequencies."]],
+      [["Evaluate the reliability of your data collection methods.", 6, ["Sampling strategy and size", "Timing/weather issues", "Accuracy of equipment", "Suggest improvements"]]], null]
+  ]
+};
+
+</script>
+<script>
+"use strict";
+const SUBJECTS = [ECON, MATHS, GEOG];
+const KEY = "maya-revision-tracker-v1";
+const $ = (s, el = document) => el.querySelector(s);
+const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+// ---------- state ----------
+function blankState() { return { o: {}, ans: {}, marks: {}, dates: {}, opts: { geog: Object.assign({}, GEOG.defaultOptions) }, custom: {}, myq: {}, log: [], weeks: {}, created: Date.now() }; }
+let S = blankState();
+function load() {
+  try { const raw = localStorage.getItem(KEY); if (raw) S = Object.assign(blankState(), JSON.parse(raw)); } catch (e) { console.warn("load failed", e); }
+  if (!S.opts.geog) S.opts.geog = Object.assign({}, GEOG.defaultOptions);
+  S.log = S.log || []; S.weeks = S.weeks || {};
+}
+// ---------- weeks & activity log ----------
+function ymd(d) { return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; }
+function weekStart(d) { const x = new Date(d); x.setHours(0, 0, 0, 0); x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); return x; }
+function wkKey(d) { return ymd(weekStart(d || new Date())); }
+function wkDate(k) { const [y, m, d] = k.split("-").map(Number); return new Date(y, m - 1, d); }
+function addDays(k, n) { const d = wkDate(k); d.setDate(d.getDate() + n); return ymd(d); }
+function wkLabel(k) { const a = wkDate(k), b = wkDate(addDays(k, 6)); const f = d => d.toLocaleDateString("en-GB", { day: "numeric", month: "short" }); return `${f(a)} – ${f(b)}`; }
+function week(k) { return S.weeks[k] || (S.weeks[k] = { covered: "", consolidate: "", tasks: [] }); }
+function logAct(k, f, v) {
+  const last = S.log[S.log.length - 1];
+  if (last && last.k === k && last.f === f && Date.now() - last.t < 600000) { last.v = v; last.t = Date.now(); }
+  else S.log.push({ t: Date.now(), k, f, v });
+  if (S.log.length > 4000) S.log = S.log.slice(-3000);
+}
+// Move unfinished tasks from earlier weeks into the current week
+function rollover() {
+  const cur = wkKey(); week(cur); let moved = 0;
+  Object.keys(S.weeks).filter(k => k < cur).sort().forEach(k => {
+    (S.weeks[k].tasks || []).forEach(t => {
+      if (t.done || t.moved) return;
+      t.moved = cur;
+      week(cur).tasks.push({ id: "t" + Date.now() + Math.random().toString(36).slice(2, 6), text: t.text, link: t.link || "", done: 0, carried: (t.carried || 0) + Math.max(1, Math.round((wkDate(cur) - wkDate(k)) / 6048e5)), from: t.from || k });
+      moved++;
+    });
+  });
+  if (moved) save(true);
+  return moved;
+}
+function outcomeByKey(key) {
+  const [sid, code, idx] = key.split("|"); const subj = SUBJECTS.find(s => s.id === sid); if (!subj) return null;
+  const raw = subj.topics.find(t => t[0] === code); if (!raw) return null; const t = topicObj(subj, raw);
+  const txt = idx[0] === "c" ? (S.custom[`${sid}|${code}`] || [])[+idx.slice(1)] : t.outcomes[+idx];
+  return txt == null ? null : { subj, t, txt };
+}
+let saveTimer = null;
+function save(now) {
+  clearTimeout(saveTimer);
+  const doit = () => { try { S.saved = Date.now(); localStorage.setItem(KEY, JSON.stringify(S)); flashSaved(); } catch (e) { toast("Couldn't save: storage full or blocked. Export a backup in Settings."); } };
+  if (now) doit(); else saveTimer = setTimeout(doit, 300);
+}
+function flashSaved() { const el = $("#saved"); if (!el) return; el.classList.add("on"); clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove("on"), 900); }
+try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch (e) {}
+
+// ---------- model helpers ----------
+function topicObj(subj, t) { return { subj, code: t[0], name: t[1], paper: t[2], outcomes: t[3], recall: t[4] || [], mcq: t[5] || [], exam: t[6] || [], opt: t[7] || null }; }
+function topicsOf(subj) { return subj.topics.map(t => topicObj(subj, t)).filter(t => !t.opt || (subj.id === "geog" && S.opts.geog[t.opt])); }
+function allOutcomes(t) {
+  const base = t.outcomes.map((txt, i) => ({ key: `${t.subj.id}|${t.code}|${i}`, txt, custom: false }));
+  const cust = (S.custom[`${t.subj.id}|${t.code}`] || []).map((txt, i) => ({ key: `${t.subj.id}|${t.code}|c${i}`, txt, custom: true, ci: i }));
+  return base.concat(cust);
+}
+function oState(k) { return S.o[k] || (S.o[k] = { r: 0, e: 0, m: 0, c: 0, n: "" }); }
+function peek(k) { return S.o[k] || { r: 0, e: 0, m: 0, c: 0, n: "" }; }
+function stats(outs) {
+  const n = outs.length; let r = 0, e = 0, m = 0, full = 0, red = 0, amb = 0, grn = 0;
+  outs.forEach(o => { const s = peek(o.key); r += !!s.r; e += !!s.e; m += !!s.m; if (s.r && s.e && s.m) full++; if (s.c === 1) red++; if (s.c === 2) amb++; if (s.c === 3) grn++; });
+  const pct = x => n ? Math.round(100 * x / n) : 0;
+  return { n, r, e, m, full, red, amb, grn, unrated: n - red - amb - grn, pr: pct(r), pe: pct(e), pm: pct(m), pf: pct(full) };
+}
+function subjOutcomes(subj) { return topicsOf(subj).flatMap(allOutcomes); }
+function daysUntil(d) { if (!d) return null; const t = new Date(d + "T09:00:00"); const now = new Date(); now.setHours(0, 0, 0, 0); return Math.round((t - now) / 86400000); }
+function nextExam(subj) {
+  const ds = S.dates[subj.id] || {}; let best = null;
+  subj.papers.forEach(p => { const n = daysUntil(ds[p.id]); if (n != null && n >= 0 && (!best || n < best.days)) best = { paper: p, days: n, date: ds[p.id] }; });
+  return best;
+}
+
+// ---------- UI bits ----------
+function ring(pct, color, size = 96, stroke = 9, label = "") {
+  const r = (size - stroke) / 2, c = 2 * Math.PI * r, off = c * (1 - pct / 100);
+  return `<div class="ring" style="width:${size}px;height:${size}px"><svg width="${size}" height="${size}"><circle cx="${size / 2}" cy="${size / 2}" r="${r}" stroke="var(--track)" stroke-width="${stroke}" fill="none"/><circle cx="${size / 2}" cy="${size / 2}" r="${r}" stroke="${color}" stroke-width="${stroke}" fill="none" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${off}" transform="rotate(-90 ${size / 2} ${size / 2})"/></svg><div class="ring-in"><b style="color:${color}">${pct}%</b>${label ? `<small>${label}</small>` : ""}</div></div>`;
+}
+function ragBar(st) {
+  const n = st.n || 1; const w = x => (100 * x / n).toFixed(1);
+  return `<div class="ragbar" title="Confidence"><span style="width:${w(st.red)}%;background:var(--red)"></span><span style="width:${w(st.amb)}%;background:var(--amber)"></span><span style="width:${w(st.grn)}%;background:var(--green)"></span></div>`;
+}
+const COL = { r: "#7c9cff", e: "#4fd1a5", m: "#b794f4" };
+function ask(msg, yes) {
+  return new Promise(res => { const d = document.createElement("div"); d.className = "modal"; d.innerHTML = `<div class="mbox"><p>${esc(msg)}</p><div class="row-between"><button class="btn ghost">Cancel</button><button class="btn bad">${esc(yes || "OK")}</button></div></div>`;
+    const [no, ok] = d.querySelectorAll("button"); const done = v => { d.remove(); res(v); }; no.onclick = () => done(false); ok.onclick = () => done(true); document.body.appendChild(d); });
+}
+function toast(msg) { const t = $("#toast"); t.textContent = msg; t.classList.add("on"); clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove("on"), 2600); }
+function countdownTxt(n) { return n === 0 ? "Today!" : n === 1 ? "Tomorrow" : `${n} days`; }
+
+// ---------- router ----------
+function go(h) { location.hash = h; }
+window.addEventListener("hashchange", render);
+let topicTab = "spec";
+
+function render() {
+  const h = location.hash.replace(/^#\/?/, "").split("/");
+  const main = $("#main"); window.scrollTo(0, 0);
+  if (h[0] === "s" && h[1]) {
+    const subj = SUBJECTS.find(s => s.id === h[1]);
+    if (subj && h[2] === "t" && h[3]) { const t = topicsOf(subj).find(t => t.code === decodeURIComponent(h[3])); if (t) return renderTopic(main, t); }
+    if (subj) return renderSubject(main, subj);
+  }
+  if (h[0] === "settings") return renderSettings(main);
+  if (h[0] === "week") return renderWeek(main, h[1] || wkKey());
+  renderHome(main);
+}
+
+function header(title, sub, back) {
+  return `<header class="top"><div class="top-l">${back ? `<button class="btn ghost" onclick="go('${back}')">‹ Back</button>` : `<div class="logo">◐</div>`}<div><h1>${esc(title)}</h1>${sub ? `<div class="sub">${esc(sub)}</div>` : ""}</div></div><div class="top-r"><span id="saved">Saved ✓</span><button class="btn ghost" onclick="go('/settings')" aria-label="Settings">⚙︎ Settings</button></div></header>`;
+}
+function subjTabs(active) {
+  return `<nav class="tabs">${[["", "Home"], ["/week", "This week"]].concat(SUBJECTS.map(s => [`/s/${s.id}`, s.name])).map(([h, n]) => `<button class="tab ${active === h ? "on" : ""}" onclick="go('${h || "/"}')">${esc(n)}</button>`).join("")}</nav>`;
+}
+
+// ---------- HOME ----------
+function todaysPlan() {
+  const items = [];
+  SUBJECTS.forEach(subj => {
+    const ne = nextExam(subj); const urg = ne ? Math.max(0, 60 - ne.days) / 20 : 0;
+    topicsOf(subj).forEach(t => allOutcomes(t).forEach(o => {
+      const s = peek(o.key);
+      if (s.r && s.e && s.m && s.c === 3) return;
+      let score = ({ 0: 2, 1: 4, 2: 2.5, 3: 0.5 })[s.c] + (s.r ? 0 : 1) + (s.e ? 0 : 0.6) + urg;
+      if (subj.id === "geog" && t.paper === "NEA") score -= 2;
+      items.push({ subj, t, o, s, score });
+    }));
+  });
+  // only rated or touched topics first? Keep simple: highest score, spread across subjects
+  items.sort((a, b) => b.score - a.score);
+  const out = [], per = {};
+  for (const it of items) { per[it.subj.id] = per[it.subj.id] || 0; if (per[it.subj.id] >= 2) continue; out.push(it); per[it.subj.id]++; if (out.length >= 6) break; }
+  return out;
+}
+function weakestTopics() {
+  const list = [];
+  SUBJECTS.forEach(subj => topicsOf(subj).forEach(t => { const st = stats(allOutcomes(t)); const rated = st.red + st.amb + st.grn; if (!rated) return; const avg = (st.red + 2 * st.amb + 3 * st.grn) / rated; list.push({ subj, t, st, avg }); }));
+  return list.sort((a, b) => a.avg - b.avg).slice(0, 5);
+}
+function renderHome(main) {
+  const hr = new Date().getHours(); const greet = hr < 12 ? "Morning" : hr < 18 ? "Afternoon" : "Evening";
+  const exams = SUBJECTS.map(s => ({ s, ne: nextExam(s) }));
+  const plan = todaysPlan(); const weak = weakestTopics();
+  main.innerHTML = header(`${greet}, Maya`, "Revision tracker · Summer 2027 exams") + subjTabs("") + `
+  <section class="grid3">${exams.map(({ s, ne }) => `<div class="card count" style="--acc:${s.color}" onclick="go('/s/${s.id}')"><div class="muted small">${esc(s.name)}</div>${ne ? `<div class="big">${countdownTxt(ne.days)}</div><div class="muted small">${esc(ne.paper.short)} · ${new Date(ne.date).toLocaleDateString("en-GB", { day: "numeric", month: "short" })}</div>` : `<div class="big dim">No date</div><div class="muted small">Tap to add exam dates</div>`}</div>`).join("")}</section>
+  ${(() => { const w = week(wkKey()); const n = w.tasks.length, d = w.tasks.filter(t => t.done).length, c = w.tasks.filter(t => t.carried && !t.done).length; return `<section class="card wkcard" onclick="go('/week')"><div class="row-between"><h2>This week · ${wkLabel(wkKey())}</h2><span class="btn">Open checklist ›</span></div><div class="wkbar"><span style="width:${n ? 100 * d / n : 0}%"></span></div><div class="muted small">${n ? `${d} of ${n} done` : "No tasks yet. Add some, or tap + Week on any spec point."}${c ? ` · <b class="carry1">${c} carried over</b>` : ""}</div></section>`; })()}
+  <section class="card"><div class="row-between"><h2>Today's plan</h2><span class="muted small">Weakest and not-yet-revised spec points, weighted by your next exam</span></div>
+    ${plan.length ? `<ol class="plan">${plan.map(p => `<li onclick="go('/s/${p.subj.id}/t/${encodeURIComponent(p.t.code)}')"><span class="dot" style="background:${p.subj.color}"></span><div><div class="small muted">${esc(p.subj.name)} · ${esc(p.t.code)} ${esc(p.t.name)}</div><div>${esc(p.o.txt)}</div></div><span class="pill c${p.s.c}">${["Unrated", "Red", "Amber", "Green"][p.s.c]}</span></li>`).join("")}</ol>` : `<p class="muted">Everything's green and complete. Amazing!</p>`}
+  </section>
+  <section class="grid3">${SUBJECTS.map(s => { const st = stats(subjOutcomes(s)); return `<div class="card subj" style="--acc:${s.color}" onclick="go('/s/${s.id}')"><div class="row-between"><h3>${esc(s.name)}</h3><span class="muted small">${st.n} points</span></div><div class="muted small">${esc(s.board)}</div><div class="rings">${ring(st.pr, COL.r, 64, 7)}${ring(st.pe, COL.e, 64, 7)}${ring(st.pm, COL.m, 64, 7)}</div><div class="ringlbl"><span>Revised</span><span>Exam Qs</span><span>Reviewed</span></div>${ragBar(st)}<div class="muted small">${st.red} red · ${st.amb} amber · ${st.grn} green · ${st.unrated} unrated</div></div>`; }).join("")}</section>
+  <section class="card"><h2>Weakest topics</h2>${weak.length ? `<div class="weak">${weak.map(w => `<div class="wk" onclick="go('/s/${w.subj.id}/t/${encodeURIComponent(w.t.code)}')"><span class="tag" style="color:${w.subj.color}">${esc(w.t.code)}</span><span>${esc(w.t.name)}</span><span class="muted small">${w.st.red} red / ${w.st.amb} amber</span>${ragBar(w.st)}</div>`).join("")}</div>` : `<p class="muted">Rate spec points red / amber / green and your weakest topics will show up here.</p>`}</section>`;
+}
+
+// ---------- SUBJECT ----------
+function renderSubject(main, subj) {
+  const topics = topicsOf(subj); const st = stats(topics.flatMap(allOutcomes)); const ds = S.dates[subj.id] || {};
+  let banner = "";
+  if (subj.id === "geog") {
+    const o = S.opts.geog; const missing = [];
+    if (!o.coastal && !o.glaciated && !o.dryland) missing.push("landscape system");
+    if (!o.trade && !o.migration) missing.push("global connections");
+    if (!o.rights && !o.borders) missing.push("global governance");
+    if (missing.length) banner = `<div class="card note-banner">You haven't picked your ${missing.join(", ")} option${missing.length > 1 ? "s" : ""} yet. <button class="btn" onclick="go('/settings')">Choose options</button></div>`;
+  }
+  main.innerHTML = header(subj.name, subj.board) + subjTabs(`/s/${subj.id}`) + banner + `
+  <section class="card"><h2>Overall revision progress · ${st.n} spec points</h2>
+    <div class="overall"><div class="rings">${ring(st.pr, COL.r, 104, 10, "Revised")}${ring(st.pe, COL.e, 104, 10, "Exam Qs")}${ring(st.pm, COL.m, 104, 10, "Reviewed")}</div>
+    <div class="statboxes">${[["Revised", st.r, COL.r], ["Exam questions", st.e, COL.e], ["Mistakes reviewed", st.m, COL.m], ["Fully complete", st.full, "#e7e9f3"]].map(([l, v, c]) => `<div class="statbox"><div class="lbl">${l}</div><div class="val" style="color:${c}">${v}</div><div class="muted small">of ${st.n}</div></div>`).join("")}</div></div>
+    <div class="conf">${ragBar(st)}<span class="muted small">Confidence: ${st.red} red · ${st.amb} amber · ${st.grn} green · ${st.unrated} unrated</span></div>
+  </section>
+  <section class="card"><h2>Exam dates & past papers</h2><div class="papers">${subj.papers.map(p => { const n = daysUntil(ds[p.id]); return `<div class="paper"><div><b>${esc(p.name)}</b><div class="muted small">${n == null ? "Set your school exam date →" : n < 0 ? "Done" : countdownTxt(n) + " to go"}</div></div><input type="date" value="${esc(ds[p.id] || "")}" onchange="setDate('${subj.id}','${p.id}',this.value)"><a class="btn" href="${esc(p.link)}" target="_blank" rel="noopener">Past papers ↗</a></div>`; }).join("")}</div>
+    <div class="links">${(subj.extraLinks || []).map(l => `<a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label)} ↗</a>`).join("")}</div></section>
+  ${subj.papers.map(p => { const tps = topics.filter(t => t.paper === p.id); if (!tps.length) return ""; return `<h3 class="sect">${esc(p.short.toUpperCase())}</h3><section class="topicgrid">${tps.map(t => { const s2 = stats(allOutcomes(t)); return `<div class="card topic" style="--acc:${subj.color}" onclick="go('/s/${subj.id}/t/${encodeURIComponent(t.code)}')"><div class="row-between"><span class="tag" style="color:${subj.color}">${esc(t.code)}</span><span class="pill">${esc(p.short)}</span></div><h4>${esc(t.name)}</h4><div class="muted small">${s2.n} spec points</div><div class="rings sm">${ring(s2.pr, COL.r, 50, 6)}${ring(s2.pe, COL.e, 50, 6)}${ring(s2.pm, COL.m, 50, 6)}</div><div class="ringlbl sm"><span>Revised</span><span>Exam Qs</span><span>Reviewed</span></div>${ragBar(s2)}</div>`; }).join("")}</section>`; }).join("")}`;
+}
+function setDate(sid, pid, v) { S.dates[sid] = S.dates[sid] || {}; S.dates[sid][pid] = v; save(); render(); }
+
+// ---------- TOPIC ----------
+let qf = null; // quick-fire session
+function renderTopic(main, t) {
+  const st = stats(allOutcomes(t)); const p = t.subj.papers.find(p => p.id === t.paper);
+  main.innerHTML = header(`${t.code} · ${t.name}`, `${t.subj.name} · ${p ? p.name : ""}`, `/s/${t.subj.id}`) + `
+  <section class="card tophead"><div class="rings">${ring(st.pr, COL.r, 70, 8, "Rev")}${ring(st.pe, COL.e, 70, 8, "Ex Qs")}${ring(st.pm, COL.m, 70, 8, "Rev'd")}</div><div style="flex:1">${ragBar(st)}<div class="muted small">${st.red} red · ${st.amb} amber · ${st.grn} green · ${st.unrated} unrated</div>${p ? `<a class="btn" style="margin-top:8px" href="${esc(p.link)}" target="_blank" rel="noopener">${esc(p.short)} past papers ↗</a>` : ""}</div></section>
+  <nav class="tabs inner">${[["spec", "Spec points"], ["qf", "Quick-fire"], ["mcq", "Multiple choice"], ["exam", "Exam-style"], ["ws", "Worksheet / PDF"]].map(([k, n]) => `<button class="tab ${topicTab === k ? "on" : ""}" onclick="topicTab='${k}';render()">${n}</button>`).join("")}</nav>
+  <div id="tabbody"></div>`;
+  const body = $("#tabbody");
+  ({ spec: tabSpec, qf: tabQF, mcq: tabMCQ, exam: tabExam, ws: tabWS })[topicTab](body, t);
+}
+function tabSpec(body, t) {
+  const outs = allOutcomes(t);
+  body.innerHTML = `<section class="card"><div class="legend muted small">Tap <b>Revised</b> / <b>Exam Qs</b> / <b>Reviewed</b> when done, rate your confidence (R/A/G), and tap ✎ to add notes.</div>
+  <div class="outs">${outs.map(o => { const s = peek(o.key); return `<div class="out" data-k="${esc(o.key)}"><div class="out-top"><div class="out-txt">${esc(o.txt)}${o.custom ? ` <button class="x" onclick="delCustom('${t.subj.id}','${esc(t.code)}',${o.ci})" title="Delete">✕</button>` : ""}</div>
+    <div class="out-ctl"><div class="chips">${[["r", "Revised"], ["e", "Exam Qs"], ["m", "Reviewed"]].map(([f, l]) => `<button class="chip ${s[f] ? "on" : ""}" style="--c:${COL[f]}" onclick="tog(this,'${f}')">${s[f] ? "✓ " : ""}${l}</button>`).join("")}</div>
+    <div class="rag">${[[1, "R"], [2, "A"], [3, "G"]].map(([v, l]) => `<button class="rg r${v} ${s.c === v ? "on" : ""}" onclick="setC(this,${v})">${l}</button>`).join("")}</div>
+    <button class="chip note ${s.n ? "has" : ""}" onclick="openNote(this)">✎${s.n ? " Note" : ""}</button><button class="chip" onclick="addToWeek(this)" title="Add to this week's checklist">+ Week</button></div></div>
+    <div class="notebox" ${s.n ? "" : "hidden"}><textarea placeholder="Notes, definitions, examples, diagrams to remember…" oninput="setNote(this)">${esc(s.n)}</textarea></div></div>`; }).join("")}</div>
+  <div class="addrow"><input id="newout" placeholder="Add your own spec point or sub-point…"><button class="btn" onclick="addCustom('${t.subj.id}','${esc(t.code)}')">+ Add</button></div></section>`;
+}
+function rowKey(el) { return el.closest(".out").dataset.k; }
+function tog(el, f) { const k = rowKey(el); const s = oState(k); s[f] = s[f] ? 0 : 1; if (s[f]) logAct(k, f, 1); save(); refreshKeep(); }
+function setC(el, v) { const k = rowKey(el); const s = oState(k); s.c = s.c === v ? 0 : v; if (s.c) logAct(k, "c", s.c); save(); refreshKeep(); }
+function addToWeek(el) { const k = rowKey(el); const o = outcomeByKey(k); if (!o) return; week(wkKey()).tasks.push({ id: "t" + Date.now(), text: `${o.t.code} · ${o.txt}`, link: `/s/${o.subj.id}/t/${encodeURIComponent(o.t.code)}`, done: 0, carried: 0 }); save(); toast("Added to this week's checklist"); }
+function openNote(el) { const box = el.closest(".out").querySelector(".notebox"); box.hidden = !box.hidden; if (!box.hidden) box.querySelector("textarea").focus(); }
+function setNote(el) { const k = rowKey(el); const s = oState(k); s.n = el.value; logAct(k, "n", 1); save(); const btn = el.closest(".out").querySelector(".chip.note"); btn.classList.toggle("has", !!el.value); btn.textContent = el.value ? "✎ Note" : "✎"; }
+function refreshKeep() { const y = window.scrollY; render(); window.scrollTo(0, y); }
+function addCustom(sid, code) { const v = $("#newout").value.trim(); if (!v) return; const k = `${sid}|${code}`; (S.custom[k] = S.custom[k] || []).push(v); save(); refreshKeep(); }
+async function delCustom(sid, code, i) { if (!(await ask("Delete this spec point and its notes?", "Delete"))) return; const k = `${sid}|${code}`; const arr = S.custom[k] || []; arr.splice(i, 1);
+  // shift stored states for later custom items
+  for (let j = i; j <= arr.length; j++) { const a = `${k}|c${j}`, b = `${k}|c${j + 1}`; if (S.o[b]) S.o[a] = S.o[b]; else delete S.o[a]; } delete S.o[`${k}|c${arr.length}`]; save(); refreshKeep(); }
+
+function myQs(t, type) { return (S.myq[`${t.subj.id}|${t.code}`] || []).filter(q => q.type === type); }
+function tabQF(body, t) {
+  const cards = t.recall.map(([q, a]) => ({ q, a })).concat(myQs(t, "recall").map(x => ({ q: x.q, a: x.a, mine: 1 })));
+  if (!qf || qf.code !== t.code || qf.subj !== t.subj.id) qf = { code: t.code, subj: t.subj.id, order: shuffle(cards.map((_, i) => i)), i: 0, show: false, right: 0, done: 0 };
+  const finished = qf.i >= qf.order.length; const c = cards[qf.order[qf.i]];
+  body.innerHTML = `<section class="card qf">${cards.length ? finished ? `<div class="center"><div class="big">${qf.right}/${qf.done}</div><p class="muted">Quick-fire done.</p><button class="btn" onclick="qf=null;render()">Go again (shuffled)</button></div>` :
+    `<div class="muted small">Card ${qf.i + 1} of ${cards.length} · ${qf.right} right so far</div><div class="flash" onclick="qf.show=true;render()"><div class="fq">${esc(c.q)}</div>${qf.show ? `<div class="fa">${esc(c.a)}</div>` : `<div class="muted small">Tap to reveal</div>`}</div>
+    ${qf.show ? `<div class="center"><button class="btn bad" onclick="qfMark(0)">✗ Didn't know</button> <button class="btn good" onclick="qfMark(1)">✓ Got it</button></div>` : ""}` : `<p class="muted">No flashcards yet. Add one below.</p>`}</section>
+  ${addQForm(t, "recall")}`;
+}
+function qfMark(ok) { qf.done++; if (ok) qf.right++; qf.i++; qf.show = false; render(); }
+function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function addQForm(t, type) {
+  const mine = myQs(t, type);
+  return `<section class="card"><h3>Add your own ${type === "recall" ? "flashcard" : "exam question"}</h3>
+  ${mine.length ? `<ul class="mine">${mine.map(m => `<li>${esc(m.q)} <button class="x" onclick="delMyQ('${t.subj.id}','${esc(t.code)}','${esc(m.id)}')">✕</button></li>`).join("")}</ul>` : ""}
+  <textarea id="myq" placeholder="${type === "recall" ? "Question" : "Question (e.g. from a past paper: 'June 2023 P1 Q6c …')"}"></textarea>
+  ${type === "exam" ? `<input id="mymk" type="number" min="1" placeholder="Marks" style="max-width:120px">` : ""}
+  <textarea id="mya" placeholder="${type === "recall" ? "Answer" : "Mark scheme points (one per line)"}"></textarea>
+  <button class="btn" onclick="addMyQ('${t.subj.id}','${esc(t.code)}','${type}')">+ Add</button></section>`;
+}
+function addMyQ(sid, code, type) { const q = $("#myq").value.trim(), a = $("#mya").value.trim(); if (!q) return; const k = `${sid}|${code}`; const item = { id: "q" + Date.now(), type, q, a }; if (type === "exam") item.mk = +($("#mymk").value || 0) || null; (S.myq[k] = S.myq[k] || []).push(item); save(); qf = null; refreshKeep(); toast("Question added"); }
+function delMyQ(sid, code, id) { const k = `${sid}|${code}`; S.myq[k] = (S.myq[k] || []).filter(q => q.id !== id); save(); qf = null; refreshKeep(); }
+
+const mcqPicked = {};
+function tabMCQ(body, t) {
+  body.innerHTML = `<section class="card">${t.mcq.length ? t.mcq.map(([q, opts, ans, ex], qi) => { const k = `${t.subj.id}|${t.code}|${qi}`; const p = mcqPicked[k]; return `<div class="mcq"><div class="mq">${qi + 1}. ${esc(q)}</div><div class="opts">${opts.map((o, oi) => `<button class="opt ${p == null ? "" : oi === ans ? "right" : oi === p ? "wrong" : "dim"}" ${p != null ? "disabled" : ""} onclick="pick('${esc(k)}',${oi})">${"ABCD"[oi]}. ${esc(o)}</button>`).join("")}</div>${p != null ? `<div class="expl ${p === ans ? "ok" : "no"}">${p === ans ? "Correct!" : "Not quite."} ${esc(ex)}</div>` : ""}</div>`; }).join("") : `<p class="muted">No MCQs for this topic yet.</p>`}
+  <button class="btn ghost" onclick="for(const k in mcqPicked) if(k.startsWith('${t.subj.id}|${esc(t.code)}|')) delete mcqPicked[k];render()">Reset answers</button></section>`;
+}
+function pick(k, i) { mcqPicked[k] = i; refreshKeep(); }
+
+function examQs(t) { return t.exam.map(([q, mk, pts], i) => ({ id: `${t.subj.id}|${t.code}|x${i}`, q, mk, pts })).concat(myQs(t, "exam").map(m => ({ id: `${t.subj.id}|${t.code}|${m.id}`, q: m.q, mk: m.mk, pts: (m.a || "").split("\n").filter(Boolean), mine: 1 }))); }
+function tabExam(body, t) {
+  const qs = examQs(t);
+  body.innerHTML = qs.map((x, i) => `<section class="card exq"><div class="row-between"><b>Question ${i + 1}${x.mine ? " (yours)" : ""}</b>${x.mk ? `<span class="pill">${x.mk} marks</span>` : ""}</div><p class="eq">${esc(x.q)}</p>
+  <textarea class="ans" placeholder="Write your answer here (it saves automatically)…" data-id="${esc(x.id)}" oninput="S.ans[this.dataset.id]=this.value;save()">${esc(S.ans[x.id] || "")}</textarea>
+  <div class="row-between"><details><summary>Show mark scheme / key points</summary><ul>${x.pts.map(p => `<li>${esc(p)}</li>`).join("")}</ul></details>
+  <label class="small muted">My mark <input class="mk" type="number" min="0" ${x.mk ? `max="${x.mk}"` : ""} value="${esc(S.marks[x.id] ?? "")}" onchange="S.marks['${esc(x.id)}']=this.value;save()"> ${x.mk ? "/ " + x.mk : ""}</label></div></section>`).join("") + addQForm(t, "exam");
+}
+
+// ---------- WEEK ----------
+function weekActivity(k) {
+  const from = wkDate(k).getTime(), to = wkDate(addDays(k, 7)).getTime(); const by = {};
+  S.log.filter(e => e.t >= from && e.t < to).forEach(e => {
+    const o = outcomeByKey(e.k); if (!o) return; const tk = `${o.subj.id}|${o.t.code}`;
+    const g = by[tk] || (by[tk] = { o, r: new Set(), e: new Set(), m: new Set(), n: new Set(), red: new Set(), amb: new Set(), grn: new Set() });
+    if (e.f === "c") { ["red", "amb", "grn"].forEach(x => g[x].delete(e.k)); g[["", "red", "amb", "grn"][e.v]].add(e.k); }
+    else if (g[e.f]) g[e.f].add(e.k);
+  });
+  return Object.values(by);
+}
+function renderWeek(main, k) {
+  rollover(); const cur = wkKey(); const w = week(k); const isCur = k === cur;
+  const tasks = w.tasks.slice().sort((a, b) => (a.done - b.done) || ((b.carried || 0) - (a.carried || 0)));
+  const done = w.tasks.filter(t => t.done).length; const act = weekActivity(k);
+  main.innerHTML = header("Weekly checklist", wkLabel(k) + (isCur ? " · this week" : "")) + subjTabs("/week") + `
+  <section class="card"><div class="row-between"><button class="btn ghost" onclick="go('/week/${addDays(k, -7)}')">‹ Previous week</button><b>${wkLabel(k)}</b><button class="btn ghost" ${isCur ? "disabled" : ""} onclick="go('/week/${addDays(k, 7)}')">Next week ›</button></div>
+    <div class="wkbar"><span style="width:${w.tasks.length ? 100 * done / w.tasks.length : 0}%"></span></div>
+    <div class="muted small">${done} of ${w.tasks.length} done${isCur ? ". Anything unticked moves to next week automatically." : ""}</div>
+    <div class="legend2 small"><span><i class="sw carry1"></i>Carried over once</span><span><i class="sw carry2"></i>Carried over 2+ times (urgent)</span></div>
+    <ul class="tasks">${tasks.map(t => { const cls = t.carried >= 2 ? "carry2" : t.carried ? "carry1" : ""; return `<li class="task ${cls} ${t.done ? "done" : ""} ${t.moved ? "moved" : ""}"><label><input type="checkbox" ${t.done ? "checked" : ""} ${t.moved ? "disabled" : ""} onchange="tickTask('${k}','${t.id}',this.checked)"><span>${esc(t.text)}</span></label>
+      ${t.carried ? `<span class="pill ${cls}">Carried ×${t.carried}</span>` : ""}${t.moved ? `<span class="pill">Moved to next week</span>` : ""}
+      ${t.link ? `<button class="x" onclick="go('${esc(t.link)}')">Open ›</button>` : ""}<button class="x" onclick="delTask('${k}','${t.id}')">✕</button></li>`; }).join("") || `<li class="muted">Nothing here yet.</li>`}</ul>
+    <div class="addrow"><input id="newtask" placeholder="Add a task, e.g. 'Do June 2023 Paper 1 Q6'" onkeydown="if(event.key==='Enter')addTask('${k}')"><button class="btn" onclick="addTask('${k}')">+ Add</button></div>
+    <details class="paste"><summary>Paste a plan from Claude (one task per line)</summary><textarea id="pasteplan" placeholder="Paste the checklist Claude gave you here"></textarea><button class="btn" onclick="pastePlan('${k}')">Add all to checklist</button></details></section>
+  <section class="card"><h2>What you did in the tracker this week</h2>${act.length ? `<div class="acts">${act.map(g => `<div class="act"><span class="tag" style="color:${g.o.subj.color}">${esc(g.o.t.code)}</span> <b>${esc(g.o.t.name)}</b><div class="muted small">${[g.r.size && `${g.r.size} revised`, g.e.size && `${g.e.size} exam Qs`, g.m.size && `${g.m.size} mistakes reviewed`, g.n.size && `${g.n.size} notes`, g.red.size && `<span style="color:var(--red)">${g.red.size} rated red</span>`, g.amb.size && `<span style="color:var(--amber)">${g.amb.size} amber</span>`, g.grn.size && `<span style="color:var(--green)">${g.grn.size} green</span>`].filter(Boolean).join(" · ")}</div></div>`).join("")}</div>` : `<p class="muted">Nothing logged yet. Ticks, ratings and notes you make this week will show here.</p>`}</section>
+  <section class="card"><h2>Weekly review</h2>
+    <label class="small muted">What did you cover in lessons this week?</label><textarea id="wcov" placeholder="e.g. Econ: oligopoly and game theory. Maths: integration by parts. Geog: disease diffusion" oninput="week('${k}').covered=this.value;save()">${esc(w.covered)}</textarea>
+    <label class="small muted">What do you want to consolidate this weekend?</label><textarea id="wcon" placeholder="e.g. 25-markers on market structures, Normal distribution questions" oninput="week('${k}').consolidate=this.value;save()">${esc(w.consolidate)}</textarea>
+    <div class="row-between"><a class="btn good" href="#" target="_blank" rel="noopener" onclick="this.href=claudeURL('${k}')">✦ Plan my weekend with Claude ↗</a><button class="btn ghost" onclick="copyPrompt('${k}')">Copy prompt instead</button></div>
+    <p class="muted small">This opens Claude with your week already filled in. Claude makes a weekend plan, practice questions and a checklist you can paste back above.</p></section>`;
+}
+function tickTask(k, id, v) { const t = week(k).tasks.find(t => t.id === id); if (t) { t.done = v ? 1 : 0; save(); refreshKeep(); } }
+function delTask(k, id) { const w = week(k); w.tasks = w.tasks.filter(t => t.id !== id); save(); refreshKeep(); }
+function addTask(k) { const v = $("#newtask").value.trim(); if (!v) return; week(k).tasks.push({ id: "t" + Date.now(), text: v, done: 0, carried: 0 }); save(); refreshKeep(); setTimeout(() => $("#newtask") && $("#newtask").focus(), 0); }
+function pastePlan(k) {
+  const lines = $("#pasteplan").value.split("\n").map(l => l.replace(/^\s*([-*•]|\d+[.)]|\[ ?x?\])\s*/i, "").replace(/\*\*/g, "").trim()).filter(l => l.length > 1);
+  lines.forEach((l, i) => week(k).tasks.push({ id: "t" + Date.now() + i, text: l, done: 0, carried: 0 }));
+  save(); toast(`Added ${lines.length} tasks`); refreshKeep();
+}
+function buildPrompt(k) {
+  const w = week(k); const act = weekActivity(k); const L = [];
+  const txt = x => (outcomeByKey(x) || {}).txt;
+  L.push(`I'm Maya, a Year 12 student taking Edexcel Economics A, Edexcel A Level Maths and OCR A Level Geography (H481). My school exams are in summer 2027. Here's my revision week (${wkLabel(k)}).`);
+  L.push(`\nCOVERED IN LESSONS THIS WEEK:\n${w.covered || "(not filled in)"}`);
+  L.push(`\nWHAT I WANT TO CONSOLIDATE THIS WEEKEND:\n${w.consolidate || "(not filled in)"}`);
+  if (act.length) L.push(`\nTRACKER ACTIVITY THIS WEEK:\n` + act.map(g => `- ${g.o.subj.name} ${g.o.t.code} ${g.o.t.name}: ${g.r.size} revised, ${g.e.size} exam Qs done, ${g.m.size} mistakes reviewed` + (g.red.size ? `; rated RED: ${[...g.red].map(txt).join("; ")}` : "") + (g.amb.size ? `; rated AMBER: ${[...g.amb].map(txt).join("; ")}` : "")).join("\n"));
+  const reds = []; SUBJECTS.forEach(s => topicsOf(s).forEach(t => allOutcomes(t).forEach(o => { if (peek(o.key).c === 1) reds.push(`- ${s.name} ${t.code}: ${o.txt}`); })));
+  if (reds.length) L.push(`\nALL MY RED (WEAKEST) SPEC POINTS:\n` + reds.slice(0, 20).join("\n"));
+  const open = w.tasks.filter(t => !t.done && !t.moved);
+  if (open.length) L.push(`\nUNFINISHED CHECKLIST ITEMS (carried-over ones are most urgent):\n` + open.map(t => `- ${t.text}${t.carried ? ` [carried over ${t.carried}x]` : ""}`).join("\n"));
+  const ex = SUBJECTS.map(s => { const n = nextExam(s); return n ? `${s.name} ${n.paper.short} in ${n.days} days` : null; }).filter(Boolean);
+  if (ex.length) L.push(`\nNEXT EXAMS: ${ex.join(", ")}`);
+  L.push(`\nPlease:\n1. Make a realistic weekend consolidation plan (Saturday and Sunday, time blocks with breaks), prioritising red spec points and carried-over items.\n2. For each topic, briefly explain the key ideas, then give me exam-style practice questions in my exam board's style with mark allocations. Put mark schemes at the very end. For maths, guide me step by step rather than giving full solutions straight away.\n3. I learn best by listening and talking, so include some active-recall prompts I can answer out loud.\n4. Finish with a plain checklist, one task per line, that I can paste into my tracker.`);
+  return L.join("\n");
+}
+function claudeURL(k) { let p = buildPrompt(k); if (p.length > 6000) p = p.slice(0, 6000) + "\n…"; return "https://claude.ai/new?q=" + encodeURIComponent(p); }
+function copyPrompt(k) { const p = buildPrompt(k); (navigator.clipboard ? navigator.clipboard.writeText(p) : Promise.reject()).then(() => toast("Prompt copied: paste it into Claude"), () => toast("Couldn't copy automatically")); }
+
+// ---------- WORKSHEET ----------
+function tabWS(body, t) {
+  body.innerHTML = `<section class="card"><p class="muted">A printable worksheet with this topic's exam-style questions and lined answer space. Tap <b>Print / Save PDF</b>, then in the print screen use Share → <b>Save to Files</b> or send it to GoodNotes/Notability and write on it with your Apple Pencil. (Printing works in the home-screen app version, not the Claude preview.)</p>
+  <label class="small"><input type="checkbox" id="wsRecall" checked> Include quick-fire recall section</label> &nbsp; <label class="small"><input type="checkbox" id="wsMS"> Add mark scheme on last page</label><br><br>
+  <button class="btn" onclick="printWS('${t.subj.id}','${esc(t.code)}')">🖨 Print / Save PDF</button> <button class="btn ghost" onclick="printPaperWS('${t.subj.id}','${esc(t.paper)}')">Whole ${esc((t.subj.papers.find(p => p.id === t.paper) || {}).short || "paper")} worksheet</button></section>
+  <div class="ws-preview">${wsHTML([t], true, false)}</div>`;
+}
+function lines(n) { return `<div class="lines">${'<div class="ln"></div>'.repeat(n)}</div>`; }
+function wsHTML(topics, recall, ms) {
+  const t0 = topics[0]; const title = topics.length === 1 ? `${t0.code} ${t0.name}` : `${t0.subj.name}: ${(t0.subj.papers.find(p => p.id === t0.paper) || {}).name}`;
+  let total = 0, n = 0; const qhtml = topics.map(t => examQs(t).map(x => { n++; total += x.mk || 0; const ln = Math.min(40, Math.max(6, Math.round((x.mk || 4) * 2.2))); return `<div class="wsq"><div class="row-between"><b>${n}.</b><span>(${x.mk ? x.mk + " marks" : "—"})</span></div><p>${topics.length > 1 ? `<span class="wtag">${esc(t.code)}</span> ` : ""}${esc(x.q)}</p>${lines(ln)}</div>`; }).join("")).join("");
+  const rc = recall ? `<h3>Section A · Quick recall</h3>${topics.flatMap(t => t.recall.map(r => r[0])).map((q, i) => `<div class="wsq"><p>${i + 1}. ${esc(q)}</p>${lines(2)}</div>`).join("")}<h3>Section B · Exam-style questions</h3>` : "";
+  const msh = ms ? `<div class="pb"></div><h3>Mark scheme</h3>${topics.flatMap(examQs).map((x, i) => `<p><b>${i + 1}.</b></p><ul>${x.pts.map(p => `<li>${esc(p)}</li>`).join("")}</ul>`).join("")}` : "";
+  return `<div class="ws"><div class="ws-head"><div><b>${esc(t0.subj.name)}</b> · ${esc(t0.subj.board)}</div><h2>${esc(title)}</h2><div class="ws-meta"><span>Name: Maya</span><span>Date: ______________</span><span>Total: ____ / ${total}</span></div></div>${rc}${qhtml}${msh}</div>`;
+}
+function doPrint(html) { const p = $("#print"); p.innerHTML = html; document.body.classList.add("printing"); setTimeout(() => { window.print(); setTimeout(() => document.body.classList.remove("printing"), 500); }, 50); }
+function printWS(sid, code) { const subj = SUBJECTS.find(s => s.id === sid); const t = topicsOf(subj).find(t => t.code === code); doPrint(wsHTML([t], $("#wsRecall").checked, $("#wsMS").checked)); }
+function printPaperWS(sid, pid) { const subj = SUBJECTS.find(s => s.id === sid); doPrint(wsHTML(topicsOf(subj).filter(t => t.paper === pid), false, $("#wsMS").checked)); }
+window.addEventListener("afterprint", () => document.body.classList.remove("printing"));
+
+// ---------- SETTINGS ----------
+function renderSettings(main) {
+  main.innerHTML = header("Settings", "Options, backups and install", "/") + `
+  <section class="card"><h2>Geography options</h2><p class="muted small">Turn on the options you're studying. Topics you switch off are hidden, but your progress on them is kept.</p>
+  ${GEOG.options.map(g => `<div class="optgrp"><b>${esc(g.group)}</b><div class="opts2">${g.items.map(([k, n]) => `<label class="optc ${S.opts.geog[k] ? "on" : ""}"><input type="checkbox" ${S.opts.geog[k] ? "checked" : ""} onchange="S.opts.geog['${k}']=this.checked;save();render()"> ${esc(n)}</label>`).join("")}</div></div>`).join("")}</section>
+  <section class="card"><h2>Backup your data</h2><p class="muted small">Everything is saved on this iPad automatically. Export a backup now and then (e.g. to Files or Notes) so you never lose your notes.</p>
+  <button class="btn" onclick="exportData()">⬇︎ Download backup file</button> <button class="btn ghost" onclick="copyCode()">Copy backup code</button>
+  <h3>Restore</h3><input type="file" accept=".json,application/json" onchange="importFile(this)"><br><br><textarea id="imp" placeholder="…or paste a backup code here"></textarea><button class="btn" onclick="importCode()">Restore from code</button>
+  <p class="muted small">Last saved: ${S.saved ? new Date(S.saved).toLocaleString("en-GB") : "not yet"}</p></section>
+  <section class="card"><h2>Add to your Home Screen</h2><ol class="small"><li>Open this page in <b>Safari</b>.</li><li>Tap the <b>Share</b> button (square with arrow).</li><li>Tap <b>Add to Home Screen</b>, then <b>Add</b>.</li></ol><p class="muted small">It opens full-screen like an app. Your data lives in that home-screen app, so if you used the tracker in a normal Safari tab first, export a backup there and restore it inside the app.</p></section>
+  <section class="card danger"><h2>Reset</h2><button class="btn bad" onclick="resetAll()">Reset everything</button></section>`;
+}
+function exportData() { const blob = new Blob([JSON.stringify(S, null, 1)], { type: "application/json" }); const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `revision-backup-${new Date().toISOString().slice(0, 10)}.json`; document.body.appendChild(a); a.click(); a.remove(); }
+function copyCode() { const code = btoa(unescape(encodeURIComponent(JSON.stringify(S)))); (navigator.clipboard ? navigator.clipboard.writeText(code) : Promise.reject()).then(() => toast("Backup code copied: paste it in Notes"), () => { $("#imp").value = code; toast("Code shown in the box below: copy it"); }); }
+function applyImport(obj) { if (!obj || typeof obj !== "object" || !obj.o) throw new Error("bad"); S = Object.assign(blankState(), obj); save(true); toast("Restored ✓"); go("/"); render(); }
+function importCode() { try { applyImport(JSON.parse(decodeURIComponent(escape(atob($("#imp").value.trim()))))); } catch (e) { toast("That code didn't work"); } }
+function importFile(inp) { const f = inp.files[0]; if (!f) return; f.text().then(txt => { try { applyImport(JSON.parse(txt)); } catch (e) { toast("That file didn't work"); } }); }
+async function resetAll() { if ((await ask("Delete ALL progress, notes and answers? Export a backup first if unsure.", "Continue")) && (await ask("Really reset everything? This can't be undone.", "Reset everything"))) { S = blankState(); save(true); go("/"); render(); } }
+
+// ---------- boot ----------
+load(); rollover(); render();
+if ("serviceWorker" in navigator && location.protocol === "https:" && !location.hostname.endsWith("claude.ai") && window.self === window.top) { navigator.serviceWorker.register("sw.js").catch(() => {}); }
+
+</script>
+<script>
+// ===== Version 2: calmer, more digestible layout (overrides some views; same saved data) =====
+const V2_NAV = [["/", "Home", "⌂"], ["/week", "Week", "☑"], ["/s/econ", "Econ", "£"], ["/s/maths", "Maths", "∑"], ["/s/geog", "Geog", "◍"], ["/settings", "More", "⋯"]];
+let openKey = null;
+const CONF = [["Not rated", "var(--mut)"], ["Not sure", "var(--red)"], ["Getting there", "var(--amber)"], ["Confident", "var(--green)"]];
+
+function navBar() {
+  const h = "/" + location.hash.replace(/^#\/?/, "");
+  const cur = V2_NAV.slice().reverse().find(([p]) => p === "/" ? h === "/" : h.startsWith(p)) || V2_NAV[0];
+  return `<nav class="bnav">${V2_NAV.map(([p, n, i]) => `<button class="${cur[0] === p ? "on" : ""}" onclick="go('${p}')"><span class="bi">${i}</span>${n}</button>`).join("")}</nav>`;
+}
+const _render = render;
+render = function () { _render(); const old = document.querySelector(".bnav"); if (old) old.remove(); document.body.insertAdjacentHTML("beforeend", navBar()); };
+header = function (title, sub, back) {
+  return `<header class="v2h">${back ? `<button class="back" onclick="go('${back}')">‹ Back</button>` : ""}<h1>${esc(title)}</h1>${sub ? `<div class="sub">${esc(sub)}</div>` : ""}<span id="saved">Saved ✓</span></header>`;
+};
+subjTabs = function () { return ""; };
+function pctDone(st) { return st.n ? Math.round(100 * (st.r + st.e + st.m) / (3 * st.n)) : 0; }
+function bar(p, color) { return `<div class="pbar"><span style="width:${p}%;background:${color || "var(--acc)"}"></span></div>`; }
+
+renderHome = function (main) {
+  const hr = new Date().getHours(); const greet = hr < 12 ? "Good morning" : hr < 18 ? "Good afternoon" : "Good evening";
+  const w = week(wkKey()); const open = w.tasks.filter(t => !t.done && !t.moved).sort((a, b) => (b.carried || 0) - (a.carried || 0));
+  const plan = todaysPlan().slice(0, 3);
+  main.innerHTML = header(`${greet}, Maya`, new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" })) + `
+  <section class="blk"><div class="lbl">This week's to-do</div>
+    ${open.length ? `<ul class="todo">${open.slice(0, 4).map(t => `<li class="${t.carried >= 2 ? "carry2" : t.carried ? "carry1" : ""}"><label><input type="checkbox" onchange="tickTask('${wkKey()}','${t.id}',this.checked)"><span>${esc(t.text)}</span></label>${t.carried ? `<em>${t.carried >= 2 ? "Urgent" : "From last week"}</em>` : ""}</li>`).join("")}</ul>${open.length > 4 ? `<button class="link" onclick="go('/week')">+ ${open.length - 4} more</button>` : ""}`
+      : `<p class="soft">Nothing on your list. <button class="link" onclick="go('/week')">Plan this week ›</button></p>`}
+  </section>
+  <section class="blk"><div class="lbl">Focus on next</div>
+    ${plan.map(p => `<button class="focus" onclick="openKey='${esc(p.o.key)}';topicTab='spec';go('/s/${p.subj.id}/t/${encodeURIComponent(p.t.code)}')"><i class="cdot" style="background:${CONF[p.s.c][1]}"></i><span><small>${esc(p.subj.name)} · ${esc(p.t.name)}</small>${esc(p.o.txt)}</span><b>›</b></button>`).join("")}
+  </section>
+  <section class="blk"><div class="lbl">Subjects</div>
+    ${SUBJECTS.map(s => { const st = stats(subjOutcomes(s)); const ne = nextExam(s); return `<button class="srow" onclick="go('/s/${s.id}')"><span class="sname" style="--c:${s.color}">${esc(s.name)}</span><span class="smeta">${pctDone(st)}% done${st.red ? ` · <b style="color:var(--red)">${st.red} not sure</b>` : ""}${ne ? ` · ${ne.days} days to go` : ""}</span>${bar(pctDone(st), s.color)}</button>`; }).join("")}
+  </section>`;
+};
+
+renderSubject = function (main, subj) {
+  const topics = topicsOf(subj); const st = stats(topics.flatMap(allOutcomes)); const ds = S.dates[subj.id] || {}; const ne = nextExam(subj);
+  let banner = "";
+  if (subj.id === "geog") { const o = S.opts.geog; if (!o.coastal && !o.glaciated && !o.dryland || !o.trade && !o.migration || !o.rights && !o.borders) banner = `<button class="hint" onclick="go('/settings')">Pick your Geography options in More ›</button>`; }
+  main.innerHTML = header(subj.name, subj.board) + banner + `
+  <section class="blk hero" style="--c:${subj.color}"><div class="bignum">${pctDone(st)}%</div><div class="soft">of ${st.n} spec points done${ne ? ` · next exam in <b>${ne.days} days</b>` : ""}</div>${bar(pctDone(st), subj.color)}
+    <div class="mini"><span>${st.r} revised</span><span>${st.e} exam Qs</span><span>${st.m} reviewed</span><span style="color:var(--red)">${st.red} not sure</span></div></section>
+  <details class="blk"><summary>Exam dates & past papers</summary>${subj.papers.map(p => `<div class="prow"><span>${esc(p.short)}</span><input type="date" value="${esc(ds[p.id] || "")}" onchange="setDate('${subj.id}','${p.id}',this.value)"><a href="${esc(p.link)}" target="_blank" rel="noopener">Papers ↗</a></div>`).join("")}</details>
+  ${subj.papers.map(p => { const tps = topics.filter(t => t.paper === p.id); if (!tps.length) return ""; return `<section class="blk"><div class="lbl">${esc(p.short)}</div>${tps.map(t => { const s2 = stats(allOutcomes(t)); return `<button class="trow" onclick="topicTab='spec';go('/s/${subj.id}/t/${encodeURIComponent(t.code)}')"><span class="tname">${esc(t.name)}<small>${esc(t.code)} · ${s2.n} points${s2.red ? ` · <b style="color:var(--red)">${s2.red} not sure</b>` : ""}</small></span><span class="tpct">${pctDone(s2)}%</span>${bar(pctDone(s2), subj.color)}</button>`; }).join("")}</section>`; }).join("")}`;
+};
+
+renderTopic = function (main, t) {
+  const st = stats(allOutcomes(t)); const p = t.subj.papers.find(p => p.id === t.paper);
+  main.innerHTML = header(t.name, `${t.subj.name} · ${t.code}`, `/s/${t.subj.id}`) + `
+  <section class="blk"><div class="soft">${pctDone(st)}% done · ${st.grn} confident · ${st.red} not sure</div>${bar(pctDone(st), t.subj.color)}</section>
+  <div class="seg">${[["spec", "Learn"], ["qf", "Flashcards"], ["mcq", "Quiz"], ["exam", "Exam Qs"], ["ws", "Print"]].map(([k, n]) => `<button class="${topicTab === k ? "on" : ""}" onclick="topicTab='${k}';render()">${n}</button>`).join("")}</div>
+  <div id="tabbody"></div>${p ? `<p class="center"><a class="link" href="${esc(p.link)}" target="_blank" rel="noopener">${esc(p.short)} past papers ↗</a></p>` : ""}`;
+  ({ spec: tabSpec, qf: tabQF, mcq: tabMCQ, exam: tabExam, ws: tabWS })[topicTab]($("#tabbody"), t);
+  if (topicTab === "spec" && openKey) { const el = document.querySelector(`.pt[data-k="${CSS.escape(openKey)}"]`); if (el) setTimeout(() => el.scrollIntoView({ block: "center" }), 30); }
+};
+
+tabSpec = function (body, t) {
+  const outs = allOutcomes(t);
+  body.innerHTML = `<p class="soft small">Tap a spec point to tick it off, rate it or add notes.</p><div class="pts">${outs.map(o => { const s = peek(o.key); const open = openKey === o.key; const ticks = [["r", "Revised"], ["e", "Exam Qs"], ["m", "Reviewed"]];
+    return `<div class="pt out ${open ? "open" : ""}" data-k="${esc(o.key)}"><button class="pthead" onclick="openKey=openKey==='${esc(o.key)}'?null:'${esc(o.key)}';refreshKeep()"><i class="cdot" style="background:${CONF[s.c][1]}"></i><span class="ptxt">${esc(o.txt)}</span><span class="ticks">${ticks.map(([f]) => `<i class="tk ${s[f] ? "on" : ""}"></i>`).join("")}${s.n ? "<i class='hasn'>✎</i>" : ""}</span></button>
+    ${open ? `<div class="ptbody"><div class="lbl2">Progress</div><div class="big3">${ticks.map(([f, l]) => `<button class="${s[f] ? "on" : ""}" onclick="tog(this,'${f}')">${s[f] ? "✓ " : ""}${l}</button>`).join("")}</div>
+      <div class="lbl2">How confident are you?</div><div class="big3 conf">${[1, 2, 3].map(v => `<button class="c${v} ${s.c === v ? "on" : ""}" onclick="setC(this,${v})">${CONF[v][0]}</button>`).join("")}</div>
+      <div class="lbl2">Notes</div><div class="notebox"><textarea placeholder="Definitions, examples, diagrams to remember…" oninput="setNote(this)">${esc(s.n)}</textarea></div>
+      <div class="row-between"><button class="link" onclick="addToWeek(this)">+ Add to this week</button>${o.custom ? `<button class="link red" onclick="delCustom('${t.subj.id}','${esc(t.code)}',${o.ci})">Delete</button>` : ""}</div></div>` : ""}</div>`; }).join("")}</div>
+  <div class="addrow"><input id="newout" placeholder="Add your own spec point…"><button class="btn" onclick="addCustom('${t.subj.id}','${esc(t.code)}')">Add</button></div>`;
+};
+// note box in v2 is always visible inside the open card
+openNote = function () {};
+const _setNote = setNote; setNote = function (el) { const k = rowKey(el); const s = oState(k); s.n = el.value; logAct(k, "n", 1); save(); };
+render();
+window.addEventListener("hashchange", () => { const old = document.querySelector(".bnav"); if (old) old.remove(); document.body.insertAdjacentHTML("beforeend", navBar()); });
+
+</script>
+</body>
+</html>
